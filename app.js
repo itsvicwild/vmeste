@@ -165,7 +165,7 @@
     if(!answer){toast("Сначала напишите ответ");return;}
     $("#question-dialog").close();
     $("#daily-answer").value="";
-    toast("Ответ сохранён только в демонстрации на этом устройстве");
+    toast("Ответ принят в демонстрационном сценарии; отправка не выполняется");
   });
 
   // Topic dialogue: structure placeholder pending expert review.
@@ -192,7 +192,7 @@
       const title=document.createElement("b");
       title.textContent=topic.name;
       const note=document.createElement("small");
-      note.textContent="Тема сохранена для возвращения к разговору";
+      note.textContent="Ваш вариант: "+topic.answer;
       content.append(title,note);
       item.append(symbol,content);
       $("#saved-list").appendChild(item);
