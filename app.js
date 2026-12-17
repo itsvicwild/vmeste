@@ -229,17 +229,72 @@
     toast("Тема сохранена в демонстрационном списке");
   });
 
-  // Help flow: issue cards reveal the same expert-review placeholder route structure.
-  $$(".issue-row").forEach(button=>button.addEventListener("click",()=>{
-    $("#route-title").textContent=button.dataset.issue;
-    $("#help-route").hidden=false;
-    $$(".issue-row").forEach(row=>row.hidden=true);
+  // Help flow: category -> short articles -> a concrete support service.
+  const helpContent = {
+    "Не можем договориться о быте": [
+      {title:"Начните с наблюдений, а не с претензий",text:"Перечислите повторяющиеся задачи и время, которое они занимают. Затем распределите ответственность целиком, а не только отдельные напоминания."},
+      {title:"Вернитесь к договорённости через неделю",text:"Обсудите, что оказалось удобным, а что стоит перераспределить. Домашние обязанности могут меняться вместе с нагрузкой и обстоятельствами."}
+    ],
+    "Деньги, жильё или выплаты": [
+      {title:"Разделите общие и личные расходы",text:"Сначала перечислите обязательные общие траты. Затем отдельно обсудите личные деньги и решения, которые каждый принимает самостоятельно."},
+      {title:"Уточняйте социальную поддержку по региону",text:"Условия выплат и социальных услуг могут различаться. Начать поиск можно с официального органа социальной защиты вашего региона."}
+    ],
+    "Частые ссоры и непонимание": [
+      {title:"Сделайте паузу, если разговор накаляется",text:"Договоритесь о короткой паузе и конкретном времени, когда вернётесь к теме. Пауза нужна не для наказания молчанием, а чтобы продолжить разговор спокойнее."},
+      {title:"Обсуждайте конкретную ситуацию",text:"Опишите один эпизод и то, что вы почувствовали или о чём беспокоитесь. Избегайте обобщений вроде «ты всегда» и «ты никогда»."}
+    ],
+    "Сложности с родственниками": [
+      {title:"Сначала согласуйте границы внутри пары",text:"Обсудите между собой, что для вас приемлемо в вопросах визитов, советов, личной информации и помощи родственникам."},
+      {title:"Заранее выберите общую формулировку",text:"Если нужно обозначить границу родственникам, договоритесь о спокойном и понятном ответе, который оба готовы поддержать."}
+    ],
+    "Стало тяжело после рождения ребёнка": [
+      {title:"Пересмотрите распределение повседневной нагрузки",text:"После рождения ребёнка меняется объём задач. Обсуждайте не только разовую помощь, но и полноценную ответственность за отдельные дела."},
+      {title:"Просите о конкретной поддержке",text:"Вместо общего «помогите» можно попросить о конкретном безопасном деле: купить продукты, приготовить еду или погулять с ребёнком."}
+    ],
+    "Не знаем, какую поддержку можем получить": [
+      {title:"Определите, какой вопрос нужно решить",text:"Социальные, семейные, психологические и юридические вопросы могут решаться разными службами. Начните с самого срочного запроса."},
+      {title:"Подготовьте короткое описание ситуации",text:"Запишите, что происходит, какая помощь нужна и как с вами безопасно связаться. Это поможет быстрее объяснить запрос специалисту."}
+    ]
+  };
+  let selectedHelpIssue = "";
+  function renderHelpArticles(issue){
+    selectedHelpIssue = issue;
+    $("#help-issue-title").textContent = issue;
+    const list = $("#help-articles");
+    list.replaceChildren();
+    (helpContent[issue] || []).forEach(article=>{
+      const details = document.createElement("details");
+      details.className = "help-article";
+      const summary = document.createElement("summary");
+      summary.textContent = article.title;
+      const paragraph = document.createElement("p");
+      paragraph.textContent = article.text;
+      details.append(summary,paragraph);
+      list.append(details);
+    });
+    $("#help-detail").hidden = false;
+    $("#help-specialists").hidden = true;
+    $$(".issue-row").forEach(row=>row.hidden = true);
     $("#help-back").focus();
-    $("#help-route").scrollIntoView({behavior:"smooth",block:"nearest"});
+    $("#help-detail").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  $$(".issue-row").forEach(button=>button.addEventListener("click",()=>{
+    renderHelpArticles(button.dataset.issue);
   }));
+  $("#help-expert").addEventListener("click",()=>{
+    $("#help-detail").hidden = true;
+    $("#help-specialists").hidden = false;
+    $("#help-specialists-back").focus();
+    $("#help-specialists").scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
   $("#help-back").addEventListener("click",()=>{
-    $("#help-route").hidden=true;
-    $$(".issue-row").forEach(row=>row.hidden=false);
+    $("#help-detail").hidden = true;
+    $$(".issue-row").forEach(row=>row.hidden = false);
+  });
+  $("#help-specialists-back").addEventListener("click",()=>{
+    $("#help-specialists").hidden = true;
+    $("#help-detail").hidden = false;
+    $("#help-expert").focus();
   });
 
   // Keep the initial state predictable on refresh.
