@@ -117,7 +117,27 @@
 <button class="nav-item" type="button" data-nav="help"><span class="i">favorite</span><span>Помощь</span></button>
 </nav>
 
+<button class="search-fab" type="button" id="search-fab" aria-label="Открыть поиск материалов и помощи" aria-haspopup="dialog" aria-controls="search-dialog" title="Найти материал или помощь"><span class="i">search</span></button>
+
 </main>
+
+<dialog class="modal search-dialog" id="search-dialog" aria-labelledby="search-title">
+<div class="search-panel">
+  <div class="search-head">
+    <div><p class="search-kicker">ПОИСК ПО ПЛАТФОРМЕ</p><h2 id="search-title">Что вас беспокоит?</h2></div>
+    <button class="modal-close search-close" type="button" data-close="search-dialog" aria-label="Закрыть поиск"><span class="i">close</span></button>
+  </div>
+  <form class="search-form" id="smart-search-form" role="search">
+    <label class="visually-hidden" for="smart-search-input">Опишите ситуацию своими словами</label>
+    <input class="search-input" id="smart-search-input" type="search" placeholder="Например, мы часто ссоримся…" autocomplete="off" enterkeyhint="search">
+    <button class="search-submit" type="submit" aria-label="Найти"><span class="i">search</span></button>
+  </form>
+  <p class="search-hint">Поиск по материалам, практикам и вариантам помощи.</p>
+  <div class="search-results" id="smart-search-results" aria-live="polite">
+    <div class="search-empty"><span class="i">travel_explore</span><p>Опишите ситуацию своими словами.</p><small>Например: «не можем договориться о деньгах»</small></div>
+  </div>
+</div>
+</dialog>
 
 <dialog class="modal story-dialog" id="story-dialog"><div class="story-modal-surface" id="story-modal-surface"><div class="story-progress"><span id="story-progress-bar"></span></div><button class="modal-close story-close" type="button" data-close="story-dialog" aria-label="Закрыть"><span class="i">close</span></button><div class="story-modal-content"><p class="story-kicker" id="story-kind"></p><div class="story-modal-illustration" id="story-illustration">♡</div><h2 id="story-heading"></h2><p id="story-description"></p><span class="story-placeholder-label">Демонстрационный материал · требует экспертной проверки</span></div><div class="story-modal-controls"><button class="button button-tonal" type="button" id="story-prev">Назад</button><button class="button button-primary" type="button" id="story-next">Дальше <span class="i tiny">arrow_forward</span></button></div></div></dialog>
 
