@@ -390,3 +390,111 @@ h3{font-weight:800;letter-spacing:-.4px}
   .bottom-nav{width:calc(100% - 16px);bottom:7px;padding-inline:5px}
   .nav-item{font-size:9px}
 }
+
+
+/* Presentation brand mark, edge-to-edge Material 3 bottom navigation and Help routing. */
+.brand-mark{
+  width:40px;height:40px;flex:none;display:block;background:transparent;
+  border-radius:0;transform:none;overflow:visible;
+}
+.brand-mark .brand-logo{display:block;width:40px;height:40px;object-fit:contain}
+
+.story-feature{
+  background:linear-gradient(145deg,#493273 0%,#674B98 58%,#88577F 100%);
+  color:#fff;
+}
+.story-feature .story-title{color:#fff}
+.story-feature .story-meta{color:rgba(255,255,255,.92)}
+.story-feature .story-symbol{color:#FFD8E4}
+.story-feature .story-orbit{border-color:rgba(255,255,255,.34)}
+.story-feature .story-orbit:before,.story-feature .story-orbit:after{border-color:rgba(255,255,255,.35)}
+.story-modal-surface.story-feature{
+  background:linear-gradient(150deg,#493273 0%,#674B98 58%,#88577F 100%);
+  color:#fff;
+}
+.story-modal-surface.story-feature .story-kicker{color:#FFE1EB}
+.story-modal-surface.story-feature .story-modal-content h2{color:#fff}
+.story-modal-surface.story-feature #story-description{color:rgba(255,255,255,.92)}
+.story-modal-surface.story-feature .story-placeholder-label{color:rgba(255,255,255,.72)}
+.story-modal-surface.story-feature .story-modal-illustration{
+  color:#FFD8E4;background:rgba(255,255,255,.12);
+  border-color:rgba(255,255,255,.3);box-shadow:none;
+}
+.story-modal-surface.story-feature .story-progress{background:rgba(255,255,255,.24)}
+.story-modal-surface.story-feature .story-progress span{background:#FFD8E4}
+.story-modal-surface.story-feature .story-close{background:rgba(255,255,255,.16);color:#fff}
+.story-modal-surface.story-feature .story-modal-controls .button-tonal{
+  color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);
+}
+.story-modal-surface.story-feature .story-modal-controls .button-primary{
+  color:#493273;background:#fff;
+}
+
+.app-shell{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.bottom-nav{
+  height:calc(78px + env(safe-area-inset-bottom,0px));
+  width:min(100%,560px);
+  bottom:0;
+  padding:4px 12px calc(4px + env(safe-area-inset-bottom,0px));
+  border:0;
+  border-top:1px solid rgba(189,178,199,.52);
+  border-radius:0;
+  background:rgba(255,251,254,.98);
+  box-shadow:none;
+}
+.nav-item{height:70px}
+@media(min-width:700px){
+  .bottom-nav{
+    width:min(100%,560px);bottom:28px;
+    border:0;border-top:1px solid rgba(189,178,199,.52);
+    border-radius:0 0 34px 34px;
+  }
+}
+@media(max-width:370px){
+  .bottom-nav{width:100%;bottom:0;padding-inline:5px}
+}
+
+.emergency-contacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 22px}
+.emergency-contact{
+  min-width:0;min-height:84px;padding:13px 12px;
+  display:flex;flex-direction:column;justify-content:center;gap:4px;
+  text-decoration:none;border-radius:20px 20px 20px 7px;
+}
+.emergency-112{background:#A83249;color:#fff}
+.emergency-women{background:#F4E3EC;color:#3F203B;border:1px solid #E8CBD9}
+.emergency-number{font-size:clamp(17px,4.6vw,23px);line-height:1.05;font-weight:850;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.emergency-label{font-size:9px;line-height:1.22;font-weight:700}
+.help-detail,.help-specialists{margin-top:15px;padding:15px;border-radius:24px 24px 24px 8px;background:#F6F1F8;border:1px solid #E8DEEF;animation:viewIn .22s}
+.help-detail[hidden],.help-specialists[hidden]{display:none}
+.help-detail .route-header,.help-specialists .route-header{margin-bottom:12px}
+.help-detail .route-header h2,.help-specialists .route-header h2{margin:6px 0 12px;font-size:19px}
+.help-article-list{display:grid;gap:8px}
+.help-article{
+  background:#fff;border:1px solid #E8E0EB;border-radius:18px 18px 18px 6px;
+  padding:0 13px;
+}
+.help-article summary{
+  list-style:none;cursor:pointer;position:relative;
+  padding:13px 25px 13px 0;font-size:11px;line-height:1.3;font-weight:800;
+}
+.help-article summary::-webkit-details-marker{display:none}
+.help-article summary:after{
+  content:"expand_more";position:absolute;right:0;top:10px;
+  font-family:"Material Symbols Rounded";font-size:20px;color:#705A90;
+}
+.help-article[open] summary:after{content:"expand_less"}
+.help-article p{margin:0 0 13px;color:#61566A;font-size:10px;line-height:1.5}
+.help-expert-button{width:100%;margin-top:12px}
+.support-option{
+  display:flex;align-items:center;gap:10px;
+  padding:12px;margin-top:8px;border:1px solid #E8E0EB;
+  border-radius:18px 18px 18px 6px;background:#fff;
+  color:var(--ink);text-decoration:none;
+}
+.support-icon{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:21px}
+.support-copy{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.support-copy b{font-size:11px;line-height:1.25}
+.support-copy small{font-size:9px;line-height:1.35;color:#706677}
+.support-contact{font-size:10px;font-weight:800;color:#503777}
+.support-option>.i{font-size:19px;color:#88789B}
+@media(max-width:360px){.emergency-contacts{grid-template-columns:1fr}.emergency-contact{min-height:70px}}
