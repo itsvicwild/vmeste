@@ -75,7 +75,7 @@
     $("#story-progress-bar").style.width=((storyIndex+1)/stories.length*100)+"%";
     $("#story-prev").disabled=storyIndex===0;
     $("#story-prev").style.opacity=storyIndex===0?".45":"1";
-    $("#story-next").innerHTML=storyIndex===stories.length-1 ? "Готово" : "Дальше <svg class=\"icon tiny\"><use href=\"#i-arrow\"/></svg>";
+    $("#story-next").innerHTML=storyIndex===stories.length-1 ? "Готово" : "Дальше <span class=\"i tiny\">arrow_forward</span>";
   }
   $$("[data-story]").forEach(button=>button.addEventListener("click",()=>{
     storyIndex=Number(button.dataset.story)||0;
