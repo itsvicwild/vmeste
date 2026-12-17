@@ -142,7 +142,7 @@ h3{font-size:17px;line-height:1.25;letter-spacing:-.25px;margin:0 0 7px}
 .text-input{width:100%;border:1px solid #D9D0E0;border-radius:15px;background:#fff;padding:12px;resize:vertical;font-size:12px;color:var(--ink);margin:7px 0}.text-input:focus{outline:2px solid #8B75B4;border-color:transparent}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.modal-actions .button{min-height:41px}
 .story-dialog{width:min(calc(100% - 28px),390px)}
-.story-modal-surface{min-height:570px;max-height:86dvh;position:relative;display:flex;flex-direction:column;border-radius:30px 30px 30px 8px;overflow:hidden;background:linear-gradient(155deg,#E9DDF7,#F9E7EE 68%,#F7E8DE);padding:17px;color:#483858}
+.story-modal-surface{min-height:min(570px,82dvh);max-height:86dvh;position:relative;display:flex;flex-direction:column;border-radius:30px 30px 30px 8px;overflow:hidden;background:linear-gradient(155deg,#E9DDF7,#F9E7EE 68%,#F7E8DE);padding:17px;color:#483858}
 .story-progress{height:3px;background:rgba(91,67,118,.18);border-radius:5px;overflow:hidden;position:absolute;top:12px;left:16px;right:58px}.story-progress span{display:block;width:25%;height:100%;background:#735A99;transition:width .25s}
 .story-close{position:absolute;top:21px;right:16px;background:rgba(255,255,255,.62);z-index:2}
 .story-modal-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 16px 18px}.story-modal-content .eyebrow{align-self:center}
