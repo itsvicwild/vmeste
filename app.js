@@ -12,7 +12,7 @@
       section.hidden=!active;
       section.classList.toggle("active",active);
     });
-    $$$("[data-nav]").forEach(button=>{
+    $$("[data-nav]").forEach(button=>{
       const active=button.dataset.nav===name;
       button.classList.toggle("active",active);
       if(active) button.setAttribute("aria-current","page");
@@ -21,8 +21,8 @@
     window.scrollTo({top:0,behavior:"smooth"});
   }
 
-  $$$("[data-nav]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.nav)));
-  $$$("[data-go]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.go)));
+  $$("[data-nav]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.nav)));
+  $$("[data-go]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.go)));
 
   let toastTimer;
   function toast(message){
@@ -32,14 +32,14 @@
     window.clearTimeout(toastTimer);
     toastTimer=window.setTimeout(()=>element.classList.remove("show"),2300);
   }
-  $$$("[data-toast]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.toast)));
+  $$("[data-toast]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.toast)));
 
   function openDialog(id){
     const dialog=$("#"+id);
     if(dialog && typeof dialog.showModal==="function") dialog.showModal();
   }
-  $$$("[data-open]").forEach(button=>button.addEventListener("click",()=>openDialog(button.dataset.open)));
-  $$$("[data-close]").forEach(button=>button.addEventListener("click",()=>{
+  $$("[data-open]").forEach(button=>button.addEventListener("click",()=>openDialog(button.dataset.open)));
+  $$("[data-close]").forEach(button=>button.addEventListener("click",()=>{
     const dialog=$("#"+button.dataset.close);
     if(dialog) dialog.close();
   }));
@@ -187,11 +187,11 @@
     const action=resource.action || {};
     if(action.view) showView(action.view);
     if(action.topic){
-      const topicButton=$("[data-topic]").find(button=>button.dataset.topic===action.topic);
+      const topicButton=$$("[data-topic]").find(button=>button.dataset.topic===action.topic);
       topicButton?.click();
     }
     if(action.issue){
-      const issueButton=$(".issue-row").find(button=>button.dataset.issue===action.issue);
+      const issueButton=$$(".issue-row").find(button=>button.dataset.issue===action.issue);
       issueButton?.click();
       if(action.specialist) $("#help-expert")?.click();
     }
@@ -252,7 +252,7 @@
     $("#story-prev").style.opacity=storyIndex===0?".45":"1";
     $("#story-next").innerHTML=storyIndex===stories.length-1 ? "Готово" : "Дальше <span class=\"i tiny\">arrow_forward</span>";
   }
-  $$$("[data-story]").forEach(button=>button.addEventListener("click",()=>{
+  $$("[data-story]").forEach(button=>button.addEventListener("click",()=>{
     storyIndex=Number(button.dataset.story)||0;
     renderStory();
     openDialog("story-dialog");
@@ -264,14 +264,14 @@
   $("#story-prev").addEventListener("click",()=>{if(storyIndex>0){storyIndex--;renderStory();}});
 
   // Practice filters.
-  $$$(".filter-chip").forEach(button=>button.addEventListener("click",()=>{
-    $$$(".filter-chip").forEach(chip=>{
+  $$(".filter-chip").forEach(button=>button.addEventListener("click",()=>{
+    $$(".filter-chip").forEach(chip=>{
       const active=chip===button;
       chip.classList.toggle("selected",active);
       chip.setAttribute("aria-selected",active?"true":"false");
     });
     const category=button.dataset.filter;
-    $$$(".practice-item").forEach(card=>{card.hidden=category!=="all" && card.dataset.category!==category;});
+    $$(".practice-item").forEach(card=>{card.hidden=category!=="all" && card.dataset.category!==category;});
   }));
 
   // A short, non-diagnostic demo questionnaire. It creates a discussion prompt, not a score.
@@ -296,7 +296,7 @@
       button.textContent=option;
       button.addEventListener("click",()=>{
         quizAnswers[quizIndex]=option;
-        $$$(".quiz-option",$("#quiz-options")).forEach((item,i)=>item.classList.toggle("selected",i===index));
+        $$(".quiz-option",$("#quiz-options")).forEach((item,i)=>item.classList.toggle("selected",i===index));
         $("#quiz-next")?.remove();
         const action=document.createElement("button");
         action.type="button";
@@ -327,7 +327,7 @@
     renderQuiz();
     openDialog("quiz-dialog");
   }
-  $$$("[data-start-quiz]").forEach(button=>button.addEventListener("click",startQuiz));
+  $$("[data-start-quiz]").forEach(button=>button.addEventListener("click",startQuiz));
   $("#quiz-dialog").addEventListener("close",()=>{
     $("#quiz-next")?.remove();
     $("#quiz-stage").hidden=false;
@@ -373,7 +373,7 @@
       $("#saved-list").appendChild(item);
     });
   }
-  $$$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
+  $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
     selectedTopic=button.dataset.topic;
     selectedTopicOption="";
     const details=topicPrompts[selectedTopic];
@@ -389,7 +389,7 @@
       choice.textContent=option;
       choice.addEventListener("click",()=>{
         selectedTopicOption=option;
-        $$$(".topic-option").forEach(item=>item.classList.toggle("selected",item===choice));
+        $$(".topic-option").forEach(item=>item.classList.toggle("selected",item===choice));
         $("#save-agreement").disabled=false;
       });
       $("#topic-options").appendChild(choice);
@@ -449,11 +449,11 @@
     });
     $("#help-detail").hidden = false;
     $("#help-specialists").hidden = true;
-    $$$(".issue-row").forEach(row=>row.hidden = true);
+    $$(".issue-row").forEach(row=>row.hidden = true);
     $("#help-back").focus();
     $("#help-detail").scrollIntoView({behavior:"smooth",block:"nearest"});
   }
-  $$$(".issue-row").forEach(button=>button.addEventListener("click",()=>{
+  $$(".issue-row").forEach(button=>button.addEventListener("click",()=>{
     renderHelpArticles(button.dataset.issue);
   }));
   $("#help-expert").addEventListener("click",()=>{
@@ -464,7 +464,7 @@
   });
   $("#help-back").addEventListener("click",()=>{
     $("#help-detail").hidden = true;
-    $$$(".issue-row").forEach(row=>row.hidden = false);
+    $$(".issue-row").forEach(row=>row.hidden = false);
   });
   $("#help-specialists-back").addEventListener("click",()=>{
     $("#help-specialists").hidden = true;
