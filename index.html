@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#6750A4">
 <meta name="description" content="Вместе — пространство для диалога, совместных практик и поддержки молодых пар и семей.">
 <title>Вместе — пространство для двоих</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%236750A4'/%3E%3Cpath d='M32 49S10 36 10 22a11 11 0 0 1 20-6 11 11 0 0 1 24 6c0 14-22 27-22 27Z' fill='%23FFD8E4' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/brand.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap">
@@ -18,7 +18,7 @@
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <main class="app-shell">
 <header class="topbar">
-<a class="brand" href="#" data-go="home" aria-label="Вместе — на главную"><span class="brand-mark"><svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 51S9 37 9 22a12 12 0 0 1 22-6 12 12 0 0 1 24 6c0 15-23 29-23 29Z" fill="#FFD8E4" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></span><span class="brand-word">вместе<span>.</span></span></a>
+<a class="brand" href="#" data-go="home" aria-label="Вместе — на главную"><span class="brand-mark"><img class="brand-logo" src="assets/brand.svg" alt="" aria-hidden="true"></span><span class="brand-word">вместе<span>.</span></span></a>
 <div class="topbar-actions"><button class="profile-button" type="button" data-toast="Профиль Марины — демонстрационный элемент" aria-label="Профиль Марины"><span>М</span></button></div>
 </header>
 
@@ -50,7 +50,7 @@
 
 <section class="view" id="view-practices" aria-labelledby="practices-title" hidden>
 <div class="page-intro"><h1 id="practices-title">Практики <span class="title-spark">✳</span></h1></div>
-<div class="practice-hero"><div class="hero-copy"><span class="hero-tag">ВАШ СОВМЕСТНЫЙ ПУТЬ</span><h2>40 дней<br>вместе</h2><button class="button button-light button-small" type="button" data-open="program-dialog">Посмотреть программу <span class="i tiny">arrow_forward</span></button></div><div class="hero-illustration" aria-hidden="true"><div class="hero-sun"></div><div class="hero-heart">♥</div><div class="hero-blob blob-a"></div><div class="hero-blob blob-b"></div><span class="hero-star star-a">✳</span><span class="hero-star star-b">✦</span></div></div>
+<div class="practice-hero"><div class="hero-copy"><span class="hero-tag">ВАШ СОВМЕСТНЫЙ ПУТЬ</span><h2>21 день<br>вместе</h2><button class="button button-light button-small" type="button" data-open="program-dialog">Посмотреть программу <span class="i tiny">arrow_forward</span></button></div><div class="hero-illustration" aria-hidden="true"><div class="hero-sun"></div><div class="hero-heart">♥</div><div class="hero-blob blob-a"></div><div class="hero-blob blob-b"></div><span class="hero-star star-a">✳</span><span class="hero-star star-b">✦</span></div></div>
 <div class="filter-row" role="tablist" aria-label="Категории практик"><button class="filter-chip selected" type="button" role="tab" aria-selected="true" data-filter="all">Все</button><button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="habits">Привычки</button><button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="exercises">Упражнения</button><button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="tests">Мини-тесты</button></div>
 <section class="practice-grid">
 <article class="content-card practice-item" data-category="habits"><div class="card-visual visual-habits"><span class="visual-big">☕</span><span class="visual-caption">7 ДНЕЙ</span><i>♡</i></div><div class="content-card-body"><div class="meta-line"><span>ПРИВЫЧКИ</span><span>5 минут в день</span></div><h3>Маленькие ритуалы</h3><button class="card-link" type="button" data-open="habits-dialog">Открыть <span class="i tiny">arrow_forward</span></button></div></article>
@@ -79,7 +79,10 @@
 
 <section class="view" id="view-help" aria-labelledby="help-title" hidden>
 <div class="page-intro"><h1 id="help-title">Помощь <span class="title-spark">✳</span></h1></div>
-<section class="safety-card"><div class="safety-icon"><span class="i">shield</span></div><div><b>Вам или близкому небезопасно?</b><p>В такой ситуации важнее всего безопасность. Не используйте парные упражнения для разрешения ситуации с угрозами или насилием.</p><button class="text-button safety-link" type="button" data-open="safety-dialog">Посмотреть экстренную информацию <span class="i tiny">arrow_forward</span></button></div></section>
+<div class="emergency-contacts" aria-label="Экстренные контакты">
+<a class="emergency-contact emergency-112" href="tel:112"><span class="emergency-number">112</span><span class="emergency-label">Экстренные службы</span></a>
+<a class="emergency-contact emergency-women" href="tel:88007000600"><span class="emergency-number">8 800 7000 600</span><span class="emergency-label">Телефон доверия для женщин, пострадавших от насилия</span></a>
+</div>
 <div class="section-heading help-heading"><div><h2>С чем вы столкнулись?</h2></div></div>
 <div class="issue-list">
 <button class="issue-row" type="button" data-issue="Не можем договориться о быте"><span class="issue-icon lavender">⌂</span><span><b>Не можем договориться о быте</b><small>Обязанности, нагрузка, общие дела</small></span><span class="i">chevron_right</span></button>
@@ -89,8 +92,22 @@
 <button class="issue-row" type="button" data-issue="Стало тяжело после рождения ребёнка"><span class="issue-icon lilac">☼</span><span><b>Стало тяжело после рождения ребёнка</b><small>Новая нагрузка и адаптация семьи</small></span><span class="i">chevron_right</span></button>
 <button class="issue-row" type="button" data-issue="Не знаем, какую поддержку можем получить"><span class="issue-icon sand">↗</span><span><b>Не знаем, какую поддержку можем получить</b><small>Помощь специалистов и организаций</small></span><span class="i">chevron_right</span></button>
 </div>
-<div class="help-route" id="help-route" hidden><button class="back-link" type="button" id="help-back">← Все ситуации</button><div class="route-header"><span class="route-badge">ВАША СИТУАЦИЯ</span><h2 id="route-title"></h2></div><div class="route-step"><span>1</span><div><b>Разобраться самостоятельно</b></div></div><div class="route-step"><span>2</span><div><b>Попробовать подходящее упражнение</b></div></div><div class="route-step"><span>3</span><div><b>Обратиться к специалисту</b></div></div><div class="route-actions"><button class="button button-primary" type="button" data-toast="Каталог материалов будет наполнен после экспертной проверки">Посмотреть материалы</button><button class="button button-tonal" type="button" data-toast="Форма обращения будет добавлена в следующем этапе">Найти специалиста</button></div></div>
-<div class="free-support-note"><span>♡</span><div><b>Поддержка должна быть доступной</b></div></div>
+<section class="help-detail" id="help-detail" hidden>
+<button class="back-link" type="button" id="help-back">← Все ситуации</button>
+<div class="route-header"><span class="route-badge">МАТЕРИАЛЫ ПО ТЕМЕ</span><h2 id="help-issue-title"></h2></div>
+<div class="help-article-list" id="help-articles"></div>
+<button class="button button-primary help-expert-button" type="button" id="help-expert">Помощь специалиста <span class="i tiny">arrow_forward</span></button>
+</section>
+<section class="help-specialists" id="help-specialists" hidden>
+<button class="back-link" type="button" id="help-specialists-back">← К материалам</button>
+<div class="route-header"><span class="route-badge">ПОМОЩЬ СПЕЦИАЛИСТА</span><h2>К кому обратиться?</h2></div>
+<a class="support-option" href="https://mintrud.gov.ru/social/default/index" target="_blank" rel="noopener noreferrer">
+<span class="support-icon lavender">⌂</span><span class="support-copy"><b>Специалист по работе с семьёй</b><small>Минтруд России: контакты региональной соцзащиты для поиска центра помощи семье и детям</small></span><span class="i">open_in_new</span>
+</a>
+<a class="support-option" href="https://psi.mchs.gov.ru/" target="_blank" rel="noopener noreferrer">
+<span class="support-icon pink">♡</span><span class="support-copy"><b>Психолог</b><small>Интернет-служба экстренной психологической помощи МЧС России</small><span class="support-contact">8 (495) 989-50-50</span></span><span class="i">open_in_new</span>
+</a>
+</section>
 </section>
 
 <nav class="bottom-nav" aria-label="Основная навигация">
@@ -106,7 +123,7 @@
 
 <dialog class="modal" id="question-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ВОПРОС ДНЯ</span><button class="modal-close" type="button" data-close="question-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><h2>Что помогает тебе чувствовать, что мы одна команда?</h2><textarea class="text-input" id="daily-answer" rows="4" placeholder="Напишите то, чем хочется поделиться…"></textarea><div class="modal-actions"><button class="button button-primary" type="button" id="save-daily-answer">Сохранить ответ</button></div></div></dialog>
 
-<dialog class="modal" id="program-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ПРОГРАММА</span><button class="modal-close" type="button" data-close="program-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><div class="modal-hero-mark">40</div><h2>40 дней вместе</h2><div class="program-preview"><span>01</span><div><b>Знакомство с ожиданиями</b><small>Структура тематического блока</small></div></div><div class="program-preview"><span>02</span><div><b>Забота и внимание</b><small>Структура тематического блока</small></div></div><div class="program-preview"><span>03</span><div><b>Общие планы и договорённости</b><small>Структура тематического блока</small></div></div><p class="demo-note modal-demo-note">Конкретные задания будут согласованы с экспертами.</p><div class="modal-actions"><button class="button button-primary" type="button" data-close="program-dialog">Понятно</button></div></div></dialog>
+<dialog class="modal" id="program-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ПРОГРАММА</span><button class="modal-close" type="button" data-close="program-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><div class="modal-hero-mark">21</div><h2>21 день вместе</h2><div class="program-preview"><span>01</span><div><b>Знакомство с ожиданиями</b><small>Структура тематического блока</small></div></div><div class="program-preview"><span>02</span><div><b>Забота и внимание</b><small>Структура тематического блока</small></div></div><div class="program-preview"><span>03</span><div><b>Общие планы и договорённости</b><small>Структура тематического блока</small></div></div><p class="demo-note modal-demo-note">Конкретные задания будут согласованы с экспертами.</p><div class="modal-actions"><button class="button button-primary" type="button" data-close="program-dialog">Понятно</button></div></div></dialog>
 
 <dialog class="modal" id="habits-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ПРИВЫЧКИ</span><button class="modal-close" type="button" data-close="habits-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><h2>Маленькие ритуалы</h2><div class="habit-list"><label><input type="checkbox"><span>Завтрак или чай вместе</span></label><label><input type="checkbox"><span>Прогулка без спешки</span></label><label><input type="checkbox"><span>15 минут разговора</span></label><label><input type="checkbox"><span>Совместный план на выходные</span></label></div><div class="modal-actions"><button class="button button-primary" type="button" data-close="habits-dialog">Готово</button></div></div></dialog>
 
@@ -116,7 +133,6 @@
 
 <dialog class="modal" id="topic-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ДОГОВОРЁННОСТИ</span><button class="modal-close" type="button" data-close="topic-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><span class="topic-dialog-symbol" id="topic-dialog-symbol">♡</span><h2 id="topic-dialog-title"></h2><h3 class="prompt-question" id="topic-prompt"></h3><div class="topic-options" id="topic-options"></div><div class="privacy-hint"><span class="i">lock</span><span>Личный ответ не открывается партнёру без вашего отдельного согласия.</span></div><div class="modal-actions"><button class="button button-tonal" type="button" data-close="topic-dialog">Закрыть</button><button class="button button-primary" type="button" id="save-agreement" disabled>Сохранить тему</button></div></div></dialog>
 
-<dialog class="modal" id="safety-dialog"><div class="modal-panel safety-modal-panel"><div class="modal-top"><span class="modal-kicker">БЕЗОПАСНОСТЬ</span><button class="modal-close" type="button" data-close="safety-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><div class="safety-modal-mark"><span class="i">shield</span></div><h2>Сначала — ваша безопасность</h2><p>Если вам или близкому человеку угрожает непосредственная опасность, не ждите ответа в приложении. По возможности перейдите в безопасное место и обратитесь в местную экстренную службу.</p><div class="safety-placeholder"><b>Контакты помощи</b><span>Номера телефонов, профильные службы и маршруты будут проверены экспертами и адаптированы к региону использования.</span></div><p class="muted">При угрозах, насилии или принуждении приложение не должно предлагать парные упражнения или примирение.</p></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
