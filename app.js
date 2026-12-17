@@ -80,7 +80,8 @@
     ["деньги","денег","денежный","финансы","финансовые","бюджет","расходы","траты","долги","доходы","платежи"],
     ["быт","домашние","дом","обязанности","уборка","готовка","посуду","дела","нагрузка","усталость"],
     ["ссоры","ссоримся","ругаемся","ругаться","спор","конфликт","скандал","разногласия","непонимание","обида"],
-    ["общение","разговор","поговорить","говорить","слушать","слышать","слышит","диалог","обсудить"],
+    ["общение","разговор","поговорить","говорить","диалог","обсудить"],
+    ["слушать","слышать","слышит","выслушать","услышать"],
     ["границы","пространство","личное","давление","контроль","уважение"],
     ["родственники","родители","родные","мама","папа","свекровь","теща","тёща"],
     ["ребенок","ребёнок","рождения","малыш","декрет","родительство","уход"],
@@ -106,13 +107,17 @@
   function scoreSearchResource(resource, query, tokens){
     const title=normalizeSearchText(resource.title);
     const corpus=normalizeSearchText([resource.title,resource.description,resource.keywords,resource.type].join(" "));
+    const titleWords=new Set(title.split(" "));
+    const corpusWords=new Set(corpus.split(" "));
     let score=0;
-    if(query.length>=4 && corpus.includes(query)) score+=6;
+    if(query.length>=4 && query.split(" ").filter(word=>!searchStopWords.has(word)).every(word=>corpusWords.has(word))) score+=6;
     tokens.forEach(token=>{
       const group=searchGroupForToken(token);
-      const terms=group || [token];
-      if(terms.some(term=>corpus.includes(normalizeSearchText(term)))) score+=title.includes(token) ? 4 : 2;
-
+      const terms=(group || [token]).map(normalizeSearchText);
+      const matchedTerms=terms.filter(term=>corpusWords.has(term));
+      if(matchedTerms.length){
+        score+=matchedTerms.some(term=>titleWords.has(term)) || titleWords.has(token) ? 4 : 2;
+      }
     });
     return score;
   }
