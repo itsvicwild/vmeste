@@ -43,9 +43,177 @@
     const dialog=$("#"+button.dataset.close);
     if(dialog) dialog.close();
   }));
-  $$("dialog").forEach(dialog=>dialog.addEventListener("click",event=>{
+  $("dialog").forEach(dialog=>dialog.addEventListener("click",event=>{
     if(event.target===dialog) dialog.close();
   }));
+
+  // Search prototype: local keyword matching with a small Russian synonym dictionary.
+  // It does not call an AI model or send the query to a server.
+  const searchFab = $("#search-fab");
+  const searchDialog = $("#search-dialog");
+  const searchInput = $("#smart-search-input");
+  const searchForm = $("#smart-search-form");
+  const searchResultsContainer = $("#smart-search-results");
+  let lastSearchResults = [];
+
+  const searchResources = [
+    {title:"Программа «21 день вместе»",type:"Программа",description:"Небольшие последовательные шаги, чтобы уделять больше внимания отношениям.",keywords:"21 день вместе программа начать сначала сблизиться стать ближе забота внимание совместные привычки",icon:"calendar_month",action:{view:"practices",dialog:"program-dialog"}},
+    {title:"Маленькие ритуалы",type:"Практика",description:"Простые ежедневные привычки и знаки внимания для двоих.",keywords:"ритуалы привычки внимание забота нежность близость тепло отдалились одиноко одиночество время вместе",icon:"auto_awesome",action:{view:"practices",dialog:"habits-dialog"}},
+    {title:"Услышать и понять",type:"Упражнение",description:"Совместное упражнение, если трудно слушать друг друга и спокойно говорить о важном.",keywords:"общение разговор поговорить говорить слушать слышать слышит непонимание не слышит партнер партнёр ссоры спор конфликт разногласия",icon:"forum",action:{view:"practices",dialog:"exercise-dialog"}},
+    {title:"Как нам удобнее договариваться?",type:"Мини-тест",description:"Небольшой тест, который поможет начать разговор о совместных решениях.",keywords:"договориться договариваться общение разговор спор планы решения вместе",icon:"quiz",action:{view:"practices",quiz:true}},
+    {title:"Быт и обязанности",type:"Договорённость",description:"Обсудить домашние дела, нагрузку и распределение ответственности.",keywords:"быт домашние дела дом уборка готовка посуда обязанности нагрузка усталость распределение справедливость",icon:"home",action:{view:"agreements",topic:"Быт и обязанности"}},
+    {title:"Деньги и бюджет",type:"Договорённость",description:"Поговорить об общих расходах, личных деньгах и семейном бюджете.",keywords:"деньги денег денежный финансы финансовые бюджет расходы траты долги доходы покупки жилье жильё выплаты",icon:"payments",action:{view:"agreements",topic:"Деньги и бюджет"}},
+    {title:"Личные границы",type:"Договорённость",description:"Обсудить личное пространство, время для себя и взаимное уважение.",keywords:"границы личное пространство свобода отдельное время для себя давление контроль уважение",icon:"person_raised_hand",action:{view:"agreements",topic:"Личные границы"}},
+    {title:"Родственники",type:"Договорённость",description:"Найти общий подход к общению с родителями и другими близкими.",keywords:"родственники родствен родные мама папа родители свекровь теща тёща визиты границы",icon:"family_restroom",action:{view:"agreements",topic:"Родственники"}},
+    {title:"Общение и разногласия",type:"Договорённость",description:"Подготовиться к сложному разговору и обсудить повторяющиеся конфликты.",keywords:"общение коммуникация ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида разговор",icon:"forum",action:{view:"agreements",topic:"Общение и разногласия"}},
+    {title:"Совместные планы",type:"Договорённость",description:"Обсудить общие цели, ожидания и то, чего хочется в будущем.",keywords:"планы будущее цели мечты отпуск отдых поездка вместе семья",icon:"event",action:{view:"agreements",topic:"Совместные планы"}},
+    {title:"Не можем договориться о быте",type:"Помощь",description:"Короткие материалы о домашних обязанностях и распределении нагрузки.",keywords:"быт дом дела обязанности уборка готовка посуда нагрузка усталость ссоры",icon:"menu_book",action:{view:"help",issue:"Не можем договориться о быте"}},
+    {title:"Деньги, жильё или выплаты",type:"Помощь",description:"Материалы о бюджете и о том, где искать социальную поддержку.",keywords:"деньги денег финансы бюджет расходы траты жилье жильё выплаты долги доходы помощь поддержка",icon:"support",action:{view:"help",issue:"Деньги, жильё или выплаты"}},
+    {title:"Частые ссоры и непонимание",type:"Помощь",description:"Материалы о конфликтах, паузах и возвращении к непростому разговору.",keywords:"ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида общение разговор",icon:"favorite",action:{view:"help",issue:"Частые ссоры и непонимание"}},
+    {title:"Сложности с родственниками",type:"Помощь",description:"Как договориться о границах и общении с близкими.",keywords:"родственники родители родствен мама папа свекровь теща тёща границы давление",icon:"family_restroom",action:{view:"help",issue:"Сложности с родственниками"}},
+    {title:"Стало тяжело после рождения ребёнка",type:"Помощь",description:"Материалы об адаптации семьи и распределении новой нагрузки.",keywords:"ребенок ребёнок рождения малыш декрет родительство усталость нагрузка уход обязанности помощь",icon:"child_care",action:{view:"help",issue:"Стало тяжело после рождения ребёнка"}},
+    {title:"Найти помощь специалиста",type:"Помощь специалиста",description:"Перейти к вариантам обращения за семейной или психологической поддержкой.",keywords:"психолог специалист семейный психолог социальная служба нко центр помощь поддержка консультация",icon:"support_agent",action:{view:"help",issue:"Не знаем, какую поддержку можем получить",specialist:true}},
+    {title:"Экстренная помощь",type:"Экстренные контакты",description:"Номера экстренных служб и контакты поддержки для женщин в кризисной ситуации.",keywords:"срочно опасность опасно страшно боюсь насилие угрозы угроза бьют кризис безопасность экстренная помощь 112 телефон доверия",icon:"emergency",action:{view:"help"}}
+  ];
+
+  const searchSynonymGroups = [
+    ["деньги","денег","денежный","финансы","финансовые","бюджет","расходы","траты","долги","доходы","платежи"],
+    ["быт","домашние","дом","обязанности","уборка","готовка","посуду","дела","нагрузка","усталость"],
+    ["ссоры","ссоримся","ругаемся","ругаться","спор","конфликт","скандал","разногласия","непонимание","обида"],
+    ["общение","разговор","поговорить","говорить","слушать","слышать","слышит","диалог","обсудить"],
+    ["границы","пространство","личное","давление","контроль","уважение"],
+    ["родственники","родители","родные","мама","папа","свекровь","теща","тёща"],
+    ["ребенок","ребёнок","рождения","малыш","декрет","родительство","уход"],
+    ["психолог","специалист","поддержка","помощь","кризис","безопасность","насилие","угрозы","опасность","срочно"],
+    ["близость","отдалились","внимание","одиноко","одиночество","тепло","забота","нежность"],
+    ["планы","будущее","цели","мечты","отпуск","отдых","поездка"]
+  ];
+  const searchStopWords = new Set(["как","что","это","мы","вы","я","мне","нам","мой","моя","наш","наша","и","а","но","или","из","за","по","в","во","на","у","от","для","с","со","к","ко","не","ни","ли","же","бы","то","так","очень","постоянно","все","всё","один","одна","друг","друга","другом","партнер","партнёр","партнера","партнёра"]);
+
+  function normalizeSearchText(value){
+    return String(value || "").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
+  }
+  function searchGroupForToken(token){
+    const prefix=token.slice(0,Math.min(4,token.length));
+    return searchSynonymGroups.find(group=>group.some(term=>{
+      const normalized=normalizeSearchText(term);
+      const termPrefix=normalized.slice(0,Math.min(4,normalized.length));
+      return normalized===token || (token.length>=4 && normalized.startsWith(prefix)) || (normalized.length>=4 && token.startsWith(termPrefix));
+    }));
+  }
+  function scoreSearchResource(resource, query, tokens){
+    const title=normalizeSearchText(resource.title);
+    const corpus=normalizeSearchText([resource.title,resource.description,resource.keywords,resource.type].join(" "));
+    let score=0;
+    if(query.length>=4 && corpus.includes(query)) score+=6;
+    tokens.forEach(token=>{
+      const group=searchGroupForToken(token);
+      const terms=group || [token];
+      if(terms.some(term=>corpus.includes(normalizeSearchText(term)))) score+=title.includes(token) ? 4 : 2;
+      else if(corpus.split(" ").some(word=>word.length>=5 && token.length>=5 && word.slice(0,4)===token.slice(0,4))) score+=1;
+    });
+    return score;
+  }
+  function renderSearchEmpty(message, detail){
+    searchResultsContainer.replaceChildren();
+    const empty=document.createElement("div");
+    empty.className="search-empty";
+    const icon=document.createElement("span");
+    icon.className="i";
+    icon.textContent="travel_explore";
+    const title=document.createElement("p");
+    title.textContent=message;
+    const hint=document.createElement("small");
+    hint.textContent=detail;
+    empty.append(icon,title,hint);
+    searchResultsContainer.append(empty);
+  }
+  function renderSearchResults(rawQuery){
+    const query=normalizeSearchText(rawQuery);
+    if(!query){
+      lastSearchResults=[];
+      renderSearchEmpty("Опишите ситуацию своими словами.","Например: «не можем договориться о деньгах»");
+      return;
+    }
+    const tokens=query.split(" ").filter(token=>token.length>2 && !searchStopWords.has(token));
+    const ranked=searchResources.map(resource=>({resource,score:scoreSearchResource(resource,query,tokens)}))
+      .filter(item=>item.score>0)
+      .sort((a,b)=>b.score-a.score)
+      .slice(0,6);
+    lastSearchResults=ranked.map(item=>item.resource);
+    if(!lastSearchResults.length){
+      renderSearchEmpty("Пока ничего не нашлось.","Попробуйте описать ситуацию другими словами.");
+      return;
+    }
+    searchResultsContainer.replaceChildren();
+    lastSearchResults.forEach((resource,index)=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="search-result";
+      button.dataset.searchIndex=String(index);
+      const iconBox=document.createElement("span");
+      iconBox.className="search-result-icon";
+      const icon=document.createElement("span");
+      icon.className="i";
+      icon.textContent=resource.icon;
+      iconBox.append(icon);
+      const copy=document.createElement("span");
+      copy.className="search-result-copy";
+      const type=document.createElement("span");
+      type.className="search-result-type";
+      type.textContent=resource.type;
+      const title=document.createElement("span");
+      title.className="search-result-title";
+      title.textContent=resource.title;
+      const description=document.createElement("span");
+      description.className="search-result-description";
+      description.textContent=resource.description;
+      copy.append(type,title,description);
+      const arrow=document.createElement("span");
+      arrow.className="i search-result-arrow";
+      arrow.textContent="chevron_right";
+      button.append(iconBox,copy,arrow);
+      searchResultsContainer.append(button);
+    });
+  }
+  function openSearchResource(resource){
+    const action=resource.action || {};
+    if(action.view) showView(action.view);
+    if(action.topic){
+      const topicButton=$("[data-topic]").find(button=>button.dataset.topic===action.topic);
+      topicButton?.click();
+    }
+    if(action.issue){
+      const issueButton=$(".issue-row").find(button=>button.dataset.issue===action.issue);
+      issueButton?.click();
+      if(action.specialist) $("#help-expert")?.click();
+    }
+    if(action.dialog) openDialog(action.dialog);
+    if(action.quiz) startQuiz();
+  }
+  searchFab.addEventListener("click",()=>{
+    openDialog("search-dialog");
+    searchInput.focus();
+  });
+  searchInput.addEventListener("input",()=>renderSearchResults(searchInput.value));
+  searchForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    renderSearchResults(searchInput.value);
+  });
+  searchResultsContainer.addEventListener("click",event=>{
+    const button=event.target.closest("button[data-search-index]");
+    if(!button) return;
+    const resource=lastSearchResults[Number(button.dataset.searchIndex)];
+    if(!resource) return;
+    searchDialog.close();
+    openSearchResource(resource);
+  });
+  searchDialog.addEventListener("close",()=>{
+    searchInput.value="";
+    lastSearchResults=[];
+    renderSearchEmpty("Опишите ситуацию своими словами.","Например: «не можем договориться о деньгах»");
+    searchFab.focus();
+  });
 
   // Daily tasks use local demo state only.
   const taskChecks=$$(".today-check");
