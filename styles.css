@@ -879,3 +879,4 @@ h3{font-weight:800;letter-spacing:-.4px}
 @media(prefers-reduced-motion:reduce){
   .theme-collection-card,.content-card,.help-practice-item,.issue-grid .issue-row{transition:none}
 }
+.practice-hero .hero-bookmark{top:12px;right:12px;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff}
