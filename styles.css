@@ -808,3 +808,74 @@ h3{font-weight:800;letter-spacing:-.4px}
  .deck-actions{flex-direction:column}
  .help-welcome-card{padding:15px}
 }
+
+/* Material 3 Expressive refinements for the practices and help journeys. */
+.brand{gap:9px}
+.beta-chip{display:inline-flex;align-items:center;min-height:20px;padding:2px 8px;border-radius:999px;background:var(--primary-container);color:var(--on-primary-container);font-size:9px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.practice-page-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+.practice-page-heading h1{margin:0;white-space:nowrap}
+.practice-page-heading .collection-open{min-height:40px;padding:0 12px;border:0;border-radius:16px 16px 16px 5px;background:var(--primary-container);color:var(--on-primary-container);font-size:11px;box-shadow:0 2px 0 rgba(64,42,94,.04)}
+.practice-page-heading .collection-count{background:rgba(255,255,255,.72);color:var(--on-primary-container)}
+.practice-collections{margin:0 0 21px}
+.practice-collections .section-heading{margin-bottom:11px}
+.collection-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(205px,74%);gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:2px 20px 8px}
+.collection-rail::-webkit-scrollbar{display:none}
+.theme-collection-card{position:relative;display:flex;align-items:center;gap:12px;min-height:91px;padding:13px 38px 13px 13px;border:0;border-radius:24px 24px 24px 7px;text-align:left;color:var(--ink);cursor:pointer;scroll-snap-align:start;transition:transform .16s ease,box-shadow .16s ease}
+.theme-collection-card:active{transform:scale(.975)}
+.collection-date{background:#F8E9DD}.collection-talk{background:#EAE3F8}.collection-warmth{background:#F8E4EC}.collection-important{background:#E4EEE5}
+.theme-collection-icon{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:18px 18px 18px 5px;background:rgba(255,255,255,.7);color:#694D83}
+.theme-collection-icon .i{font-size:25px}
+.theme-collection-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.theme-collection-copy b{font-size:13px;line-height:1.2;letter-spacing:-.2px}
+.theme-collection-copy small{color:#716879;font-size:10px;font-weight:700}
+.theme-collection-arrow{position:absolute;right:12px;bottom:12px;color:#776681;font-size:18px}
+.theme-collection-description{margin:-1px 0 15px;color:var(--muted);font-size:12px;line-height:1.45}
+.practice-bookmark{top:9px;right:9px;width:36px;height:36px;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(255,251,254,.88);color:#604879;backdrop-filter:blur(12px);box-shadow:0 2px 8px rgba(46,34,56,.1)}
+.practice-bookmark .i{font-size:19px}
+.card-visual .practice-award{position:absolute;left:10px;bottom:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 60px);min-height:23px;padding:3px 8px;border:1px solid rgba(255,255,255,.64);border-radius:999px;background:rgba(255,251,254,.88);color:#59466D;font-size:9px;font-weight:800;line-height:1;backdrop-filter:blur(10px)}
+.practice-award .i{font-size:13px}
+.content-card{border-radius:25px 25px 25px 8px;transition:transform .16s ease,box-shadow .16s ease}
+.content-card:active{transform:scale(.985)}
+.card-visual{height:124px}
+.practice-grid .content-card-body{padding-top:12px}
+.practice-grid .meta-line{font-size:9px}
+.card-link{min-height:36px}
+.help-welcome-card{padding:16px 17px;margin-bottom:17px;border-radius:27px 27px 27px 8px;background:linear-gradient(125deg,#E9DFF7,#F9E5EC)}
+.help-welcome-card h2{margin:10px 0 0;font-size:22px;letter-spacing:-.6px}
+.help-category-label{margin:20px 0 9px;color:#71627D;font-size:10px;letter-spacing:.06em}
+.issue-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.issue-grid .issue-row{position:relative;min-height:130px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px;padding:13px;border:1px solid #EAE3EF;border-radius:23px 23px 23px 7px;background:var(--surface-container-low);transition:transform .16s ease,background .16s ease}
+.issue-grid .issue-row:active{transform:scale(.975);background:var(--surface-container-high)}
+.issue-grid .issue-icon{width:42px;height:42px;border-radius:16px 16px 16px 5px}
+.issue-grid .issue-row>span:nth-child(2){gap:4px}
+.issue-grid .issue-row b{max-width:100%;padding-right:5px;font-size:12px;line-height:1.25}
+.issue-grid .issue-row small{font-size:10px;line-height:1.3}
+.issue-grid .issue-row>.i{position:absolute;right:12px;top:12px;width:17px;color:#7F718B}
+.issue-grid .issue-row-safety{background:#FFF4F3;border-color:#F0D7D6}
+.help-route-heading{margin:5px 0 18px}
+.help-route-heading h2{margin:8px 0 0;font-size:24px;letter-spacing:-.6px}
+.help-related-practices{margin:0 0 20px}
+.help-practice-list{display:grid;gap:8px}
+.help-practice-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:10px 13px;border:1px solid #E7DFED;border-radius:18px 18px 18px 6px;background:#F6F1F8;text-align:left;cursor:pointer}
+.help-practice-item:active{transform:scale(.985)}
+.help-practice-copy{display:grid;gap:3px}
+.help-practice-copy small{color:#82748E;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.help-practice-copy b{font-size:12px}
+.help-practice-item>.i{color:#806B94;font-size:19px}
+.help-next-specialist{padding:16px;border:1px solid #E9DFEF;border-radius:24px 24px 24px 7px;background:#F7F1F8}
+.help-next-label{color:#78628D}
+.help-next-specialist h3{margin-bottom:12px;font-size:16px}
+.help-specialist-teaser{align-items:flex-start}
+.help-specialist-teaser .support-icon{width:42px;height:42px;border-radius:16px 16px 16px 5px}
+.help-partner-status{margin:12px 0 0;padding-top:10px;border-top:1px solid #E5DCEB;color:#766A7C;font-size:10px;line-height:1.4}
+@media(max-width:390px){
+  .practice-page-heading{gap:7px}
+  .practice-page-heading .collection-open{gap:5px;padding:0 9px;font-size:10px}
+  .practice-page-heading .collection-open .i{font-size:16px}
+  .issue-grid{grid-template-columns:1fr}
+  .issue-grid .issue-row{min-height:82px;flex-direction:row;align-items:center}
+  .issue-grid .issue-row>.i{top:50%;transform:translateY(-50%)}
+}
+@media(prefers-reduced-motion:reduce){
+  .theme-collection-card,.content-card,.help-practice-item,.issue-grid .issue-row{transition:none}
+}
