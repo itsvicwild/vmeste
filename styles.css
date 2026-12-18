@@ -675,3 +675,23 @@ h3{font-weight:800;letter-spacing:-.4px}
 .visual-materials{background:linear-gradient(145deg,#DCEBE5,#E3E9F7)}
 .visual-materials .visual-big{color:#5E8279}
 @media(min-width:700px){.bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Compact bottom navigation: preserve the edge-to-edge three-tab layout. */
+.bottom-nav{
+  height:calc(64px + env(safe-area-inset-bottom,0px));
+  padding:2px 12px calc(2px + env(safe-area-inset-bottom,0px));
+}
+.nav-item{
+  height:52px;
+  gap:2px;
+  border-radius:17px 17px 17px 7px;
+  font-size:9px;
+}
+.nav-item .i{font-size:22px}
+.nav-item.active{transform:none}
+.nav-item.active .i{font-size:24px;transform:none}
+.nav-item.active span:last-child{font-weight:800}
+@media(max-width:699px){
+  .app-shell{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+}
