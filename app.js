@@ -33,7 +33,7 @@
     window.clearTimeout(toastTimer);
     toastTimer=window.setTimeout(()=>element.classList.remove("show"),2300);
   }
-  $("[data-toast]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.toast)));
+  $$("[data-toast]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.toast)));
 
   // Local prototype library: favourites and recently opened. Personal text answers are not stored.
   const practiceCatalog={
@@ -57,7 +57,7 @@
   let recentIds=readLocalArray("vmeste:recent").filter(id=>practiceCatalog[id]);
   let collectionTab="favorites";
   function syncFavoriteButtons(){
-    $("[data-favorite-item]").forEach(button=>{
+    $$("[data-favorite-item]").forEach(button=>{
       const saved=favoriteIds.includes(button.dataset.favoriteItem);
       button.setAttribute("aria-pressed",saved?"true":"false");
       button.classList.toggle("is-saved",saved);
@@ -137,11 +137,11 @@
     recentIds=[id,...recentIds.filter(item=>item!==id)].slice(0,12);
     writeLocalArray("vmeste:recent",recentIds);
   }
-  $("[data-favorite-item]").forEach(button=>button.addEventListener("click",event=>{
+  $$("[data-favorite-item]").forEach(button=>button.addEventListener("click",event=>{
     event.stopPropagation();
     toggleFavorite(button.dataset.favoriteItem);
   }));
-  $("[data-collection-tab]").forEach(button=>button.addEventListener("click",()=>{
+  $$("[data-collection-tab]").forEach(button=>button.addEventListener("click",()=>{
     collectionTab=button.dataset.collectionTab;
     renderCollection();
   }));
@@ -393,7 +393,7 @@
       chip.setAttribute("aria-selected",active?"true":"false");
     });
     const category=button.dataset.filter;
-    $(".practice-item").forEach(card=>{card.hidden=category!=="all" && card.dataset.category!==category;});
+    $$(".practice-item").forEach(card=>{card.hidden=category!=="all" && card.dataset.category!==category;});
     const dialogueSection=$("#practice-dialogues");
     if(dialogueSection) dialogueSection.hidden=category!=="all" && category!=="dialogs";
   }));
