@@ -151,6 +151,48 @@
   });
   syncFavoriteButtons();
 
+
+  const themeCollections={
+    "quality-time":{title:"Как провести время вместе",description:"Небольшие идеи, чтобы чаще выбирать время друг для друга.",items:["habit-rituals","card-deck","daily-question"]},
+    "know-each-other":{title:"Узнать друг друга лучше",description:"Вопросы и упражнения для новых разговоров.",items:["daily-question","card-deck","quiz-communication"]},
+    "more-warmth":{title:"Больше тепла каждый день",description:"Простые ритуалы и совместные шаги.",items:["habit-rituals","program-21","exercise-listening"]},
+    "important-talks":{title:"Разговоры о важном",description:"Практики, которые помогают начать непростой разговор.",items:["exercise-listening","quiz-communication","short-materials"]}
+  };
+  function openThemeCollection(id){
+    const collection=themeCollections[id];
+    if(!collection) return;
+    $("#theme-collection-title").textContent=collection.title;
+    $("#theme-collection-description").textContent=collection.description;
+    const list=$("#theme-collection-list");
+    list.replaceChildren();
+    collection.items.forEach(itemId=>{
+      const item=practiceCatalog[itemId];
+      if(!item) return;
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="collection-item";
+      const copy=document.createElement("span");
+      copy.className="collection-item-copy";
+      const type=document.createElement("small");
+      type.textContent=item.type;
+      const title=document.createElement("b");
+      title.textContent=item.title;
+      copy.append(type,title);
+      const arrow=document.createElement("span");
+      arrow.className="i";
+      arrow.textContent="chevron_right";
+      button.append(copy,arrow);
+      button.addEventListener("click",()=>{
+        $("#theme-collection-dialog").close();
+        if(item.quiz) startQuiz();
+        else openDialog(item.dialog);
+      });
+      list.append(button);
+    });
+    $("#theme-collection-dialog").showModal();
+  }
+  $("[data-theme-collection]").forEach(button=>button.addEventListener("click",()=>openThemeCollection(button.dataset.themeCollection)));
+
   function openDialog(id){
     const dialog=$("#"+id);
     if(dialog && typeof dialog.showModal==="function") dialog.showModal();
@@ -315,7 +357,7 @@
     if(action.issue){
       const issueButton=$$(".issue-row").find(button=>button.dataset.issue===action.issue);
       issueButton?.click();
-      if(action.specialist) $("#help-expert")?.click();
+
     }
     if(action.dialog) openDialog(action.dialog);
     if(action.quiz) startQuiz();
@@ -553,7 +595,7 @@
   $("#card-deck-dialog").addEventListener("close",()=>{deckIndex=0;renderDeckCard();});
   renderDeckCard();
 
-  // Topic dialogue: structure placeholder pending expert review.
+  // Topic dialogue: choose a prompt to start a conversation.
   const topicPrompts={
     "Быт и обязанности":{symbol:"⌂",prompt:"Как вам удобнее распределять повседневные дела?",options:["Закрепить постоянные зоны ответственности","Чередовать задачи","Обсуждать распределение каждую неделю"]},
     "Деньги и бюджет":{symbol:"₽",prompt:"Как вам комфортнее планировать общие расходы?",options:["Общий бюджет на совместные расходы","Заранее согласовывать общие траты","Обсуждать бюджет раз в неделю"]},
@@ -562,57 +604,27 @@
     "Общение и разногласия":{symbol:"…",prompt:"Как вам удобнее возвращаться к непростому разговору?",options:["Сразу, если оба готовы","После небольшой паузы","Заранее назначить время"]},
     "Совместные планы":{symbol:"✦",prompt:"Как вам удобнее выбирать общие планы?",options:["Планировать на месяц вперёд","Выбирать планы на неделю","Оставлять пространство для спонтанности"]}
   };
-  let selectedTopic="";
-  let selectedTopicOption="";
-  const savedTopics=[];
-  function renderSavedTopics(){
-    $("#saved-empty").hidden=savedTopics.length>0;
-    $("#saved-list").innerHTML="";
-    savedTopics.forEach(topic=>{
-      const item=document.createElement("div");
-      item.className="saved-item";
-      const symbol=document.createElement("span");
-      symbol.textContent="♡";
-      const content=document.createElement("div");
-      const title=document.createElement("b");
-      title.textContent=topic.name;
-      const note=document.createElement("small");
-      note.textContent="Ваш вариант: "+topic.answer;
-      content.append(title,note);
-      item.append(symbol,content);
-      $("#saved-list").appendChild(item);
-    });
-  }
-  $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
-    selectedTopic=button.dataset.topic;
-    selectedTopicOption="";
-    const details=topicPrompts[selectedTopic];
-    $("#topic-dialog-title").textContent=selectedTopic;
+  function openTopicPrompt(topic){
+    const details=topicPrompts[topic];
+    if(!details) return;
+    $("#topic-dialog-title").textContent=topic;
     $("#topic-dialog-symbol").textContent=details.symbol;
     $("#topic-prompt").textContent=details.prompt;
-    $("#topic-options").innerHTML="";
-    $("#save-agreement").disabled=true;
+    const options=$("#topic-options");
+    options.replaceChildren();
     details.options.forEach(option=>{
       const choice=document.createElement("button");
       choice.type="button";
       choice.className="topic-option";
       choice.textContent=option;
       choice.addEventListener("click",()=>{
-        selectedTopicOption=option;
         $$(".topic-option").forEach(item=>item.classList.toggle("selected",item===choice));
-        $("#save-agreement").disabled=false;
       });
-      $("#topic-options").appendChild(choice);
+      options.appendChild(choice);
     });
     openDialog("topic-dialog");
-  }));
-  $("#save-agreement").addEventListener("click",()=>{
-    if(!selectedTopic || !selectedTopicOption) return;
-    savedTopics.unshift({name:selectedTopic,answer:selectedTopicOption});
-    renderSavedTopics();
-    $("#topic-dialog").close();
-    toast("Тема сохранена в демонстрационном списке");
-  });
+  }
+  $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>openTopicPrompt(button.dataset.topic)));
 
   // Help assistant: issue -> self-help options and materials -> matched specialist in Saint Petersburg.
   const helpRoutes={
@@ -726,15 +738,18 @@
     }
   };
   let selectedHelpIssue="";
+  const helpRelatedPractices={
+    "Не удаётся распределить бытовую нагрузку":[{title:"Обсудить распределение дел",type:"Диалог",topic:"Быт и обязанности"},{id:"exercise-listening"}],
+    "Конфликты и непонимание":[{id:"exercise-listening"},{id:"card-deck"}],
+    "Тревога и эмоционально тяжело":[{id:"habit-rituals"},{id:"daily-question"}],
+    "Отношения с родственниками и личные границы":[{title:"Поговорить о личных границах",type:"Диалог",topic:"Личные границы"},{id:"card-deck"}]
+  };
   function renderHelpArticles(issue){
     const route=helpRoutes[issue];
     if(!route) return;
     selectedHelpIssue=issue;
     $("#help-issue-title").textContent=issue;
     $("#help-route-category").textContent=route.category;
-    $("#help-route-intro").textContent=route.safety
-      ?"Вы можете изучить информацию самостоятельно. Не нужно связываться с партнёром или проходить совместные упражнения."
-      :"Начните с подходящих материалов и вариантов действий. После этого можно посмотреть, какой специалист поможет с этим запросом.";
     const solutions=$("#help-solutions");
     solutions.replaceChildren();
     route.solutions.forEach((solution,index)=>{
@@ -764,44 +779,49 @@
       details.append(summary,paragraph);
       list.append(details);
     });
+    const related=$("#help-practice-list");
+    related.replaceChildren();
+    (helpRelatedPractices[issue]||[]).forEach(practice=>{
+      const item=practice.id?practiceCatalog[practice.id]:null;
+      if(practice.id&&!item) return;
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="help-practice-item";
+      const copy=document.createElement("span");
+      copy.className="help-practice-copy";
+      const type=document.createElement("small");
+      type.textContent=practice.type||(item&&item.type)||"Практика";
+      const title=document.createElement("b");
+      title.textContent=practice.title||(item&&item.title)||"Открыть практику";
+      copy.append(type,title);
+      const arrow=document.createElement("span");
+      arrow.className="i";
+      arrow.textContent="arrow_forward";
+      button.append(copy,arrow);
+      button.addEventListener("click",()=>{
+        if(practice.topic) openTopicPrompt(practice.topic);
+        else if(item.quiz) startQuiz();
+        else openDialog(item.dialog);
+      });
+      related.append(button);
+    });
+    $("#help-related-practices").hidden=!related.children.length;
     $("#help-specialist-icon").textContent=route.icon;
     $("#help-specialist-teaser-role").textContent=route.specialist;
     $("#help-specialist-teaser-description").textContent=route.specialistDescription;
+    $("#help-partner-status").textContent=route.safety
+      ?"Приоритет — безопасность. Совместные практики для этой ситуации не предлагаются."
+      :"Организация-партнёр в Санкт-Петербурге уточняется для пилота.";
     $("#help-start").hidden=true;
     $("#help-detail").hidden=false;
-    $("#help-specialists").hidden=true;
     $("#help-detail").scrollIntoView({behavior:"smooth",block:"start"});
     $("#help-back").focus();
   }
   $$(".issue-row[data-issue]").forEach(button=>button.addEventListener("click",()=>renderHelpArticles(button.dataset.issue)));
-  function renderHelpSpecialist(){
-    const route=helpRoutes[selectedHelpIssue];
-    if(!route) return;
-    $("#help-specialist-role").textContent=route.specialist;
-    $("#help-specialist-description").textContent=route.specialistDescription;
-    $("#help-institution-name").textContent=route.institution;
-    $("#help-institution-address").textContent="Адрес учреждения добавим после согласования пилотной площадки.";
-    $("#help-institution-format").textContent="Очная / дистанционная консультация — уточнить.";
-    $("#help-institution-contact").textContent="Телефон, сайт или форма записи — добавим позже.";
-    $("#help-specialists").hidden=false;
-    $("#help-detail").hidden=true;
-    $("#help-specialists").scrollIntoView({behavior:"smooth",block:"start"});
-    $("#help-specialists-back").focus();
-  }
-  $("#help-expert").addEventListener("click",renderHelpSpecialist);
   $("#help-back").addEventListener("click",()=>{
     $("#help-detail").hidden=true;
     $("#help-start").hidden=false;
     $("#help-start").scrollIntoView({behavior:"smooth",block:"start"});
-  });
-  $("#help-specialists-back").addEventListener("click",()=>{
-    $("#help-specialists").hidden=true;
-    $("#help-detail").hidden=false;
-    $("#help-detail").scrollIntoView({behavior:"smooth",block:"start"});
-    $("#help-expert").focus();
-  });
-  $("#help-institution-contact-action").addEventListener("click",()=>{
-    toast("Контакты и способ записи добавим после выбора учреждения-партнёра в Санкт-Петербурге.");
   });
 
   showView("home");
