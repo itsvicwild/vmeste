@@ -118,8 +118,8 @@
       button.append(copy,arrow);
       button.addEventListener("click",()=>{
         $("#collection-dialog").close();
-        openDialog(item.dialog);
         if(item.quiz) startQuiz();
+        else openDialog(item.dialog);
       });
       list.append(button);
     });
