@@ -556,7 +556,8 @@
     $("#program-next-step-label").textContent=completedProgramDays>=21?"Демонстрационная программа завершена.":"Следующий шаг: день "+(completedProgramDays+1)+" из 21.";
     $("#program-complete-day").disabled=completedProgramDays>=21;
     $("#program-complete-day").textContent=completedProgramDays>=21?"Программа завершена":"Отметить день "+(completedProgramDays+1);
-    $("#program-home-progress").textContent=completedProgramDays?("Пройдено "+completedProgramDays+" из 21 дней"):"21-дневный маршрут · в удобном темпе";
+    const homeProgress=$("#program-home-progress");
+    if(homeProgress) homeProgress.textContent=completedProgramDays?("Пройдено "+completedProgramDays+" из 21 дней"):"";
   }
   $("#program-complete-day").addEventListener("click",()=>{
     if(completedProgramDays>=21) return;
