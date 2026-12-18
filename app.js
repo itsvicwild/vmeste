@@ -2,12 +2,13 @@
   "use strict";
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
-  const views = ["home","practices","agreements","help"];
+  const views = ["home","practices","help"];
 
   function showView(name){
     if(!views.includes(name)) return;
     views.forEach(view=>{
       const section=$("#view-"+view);
+      if(!section) return;
       const active=view===name;
       section.hidden=!active;
       section.classList.toggle("active",active);
@@ -61,12 +62,12 @@
     {title:"Маленькие ритуалы",type:"Практика",description:"Простые ежедневные привычки и знаки внимания для двоих.",keywords:"ритуалы привычки внимание забота нежность близость тепло отдалились одиноко одиночество время вместе",icon:"auto_awesome",action:{view:"practices",dialog:"habits-dialog"}},
     {title:"Услышать и понять",type:"Упражнение",description:"Совместное упражнение, если трудно слушать друг друга и спокойно говорить о важном.",keywords:"общение разговор поговорить говорить слушать слышать слышит непонимание не слышит партнер партнёр ссоры спор конфликт разногласия",icon:"forum",action:{view:"practices",dialog:"exercise-dialog"}},
     {title:"Как нам удобнее договариваться?",type:"Мини-тест",description:"Небольшой тест, который поможет начать разговор о совместных решениях.",keywords:"договориться договариваться общение разговор спор планы решения вместе",icon:"quiz",action:{view:"practices",quiz:true}},
-    {title:"Быт и обязанности",type:"Договорённость",description:"Обсудить домашние дела, нагрузку и распределение ответственности.",keywords:"быт домашние дела дом уборка готовка посуда обязанности нагрузка усталость распределение справедливость",icon:"home",action:{view:"agreements",topic:"Быт и обязанности"}},
-    {title:"Деньги и бюджет",type:"Договорённость",description:"Поговорить об общих расходах, личных деньгах и семейном бюджете.",keywords:"деньги денег денежный финансы финансовые бюджет расходы траты долги доходы покупки жилье жильё выплаты",icon:"payments",action:{view:"agreements",topic:"Деньги и бюджет"}},
-    {title:"Личные границы",type:"Договорённость",description:"Обсудить личное пространство, время для себя и взаимное уважение.",keywords:"границы личное пространство свобода отдельное время для себя давление контроль уважение",icon:"person_raised_hand",action:{view:"agreements",topic:"Личные границы"}},
-    {title:"Родственники",type:"Договорённость",description:"Найти общий подход к общению с родителями и другими близкими.",keywords:"родственники родствен родные мама папа родители свекровь теща тёща визиты границы",icon:"family_restroom",action:{view:"agreements",topic:"Родственники"}},
-    {title:"Общение и разногласия",type:"Договорённость",description:"Подготовиться к сложному разговору и обсудить повторяющиеся конфликты.",keywords:"общение коммуникация ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида разговор",icon:"forum",action:{view:"agreements",topic:"Общение и разногласия"}},
-    {title:"Совместные планы",type:"Договорённость",description:"Обсудить общие цели, ожидания и то, чего хочется в будущем.",keywords:"планы будущее цели мечты отпуск отдых поездка вместе семья",icon:"event",action:{view:"agreements",topic:"Совместные планы"}},
+    {title:"Быт и обязанности",type:"Тема для диалога",description:"Обсудить домашние дела, нагрузку и распределение ответственности.",keywords:"быт домашние дела дом уборка готовка посуда обязанности нагрузка усталость распределение справедливость",icon:"home",action:{view:"practices",topic:"Быт и обязанности"}},
+    {title:"Деньги и бюджет",type:"Тема для диалога",description:"Поговорить об общих расходах, личных деньгах и семейном бюджете.",keywords:"деньги денег денежный финансы финансовые бюджет расходы траты долги доходы покупки жилье жильё выплаты",icon:"payments",action:{view:"practices",topic:"Деньги и бюджет"}},
+    {title:"Личные границы",type:"Тема для диалога",description:"Обсудить личное пространство, время для себя и взаимное уважение.",keywords:"границы личное пространство свобода отдельное время для себя давление контроль уважение",icon:"person_raised_hand",action:{view:"practices",topic:"Личные границы"}},
+    {title:"Родственники",type:"Тема для диалога",description:"Найти общий подход к общению с родителями и другими близкими.",keywords:"родственники родствен родные мама папа родители свекровь теща тёща визиты границы",icon:"family_restroom",action:{view:"practices",topic:"Родственники"}},
+    {title:"Общение и разногласия",type:"Тема для диалога",description:"Подготовиться к сложному разговору и обсудить повторяющиеся конфликты.",keywords:"общение коммуникация ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида разговор",icon:"forum",action:{view:"practices",topic:"Общение и разногласия"}},
+    {title:"Совместные планы",type:"Тема для диалога",description:"Обсудить общие цели, ожидания и то, чего хочется в будущем.",keywords:"планы будущее цели мечты отпуск отдых поездка вместе семья",icon:"event",action:{view:"practices",topic:"Совместные планы"}},
     {title:"Не можем договориться о быте",type:"Помощь",description:"Короткие материалы о домашних обязанностях и распределении нагрузки.",keywords:"быт дом дела обязанности уборка готовка посуда нагрузка усталость ссоры",icon:"menu_book",action:{view:"help",issue:"Не можем договориться о быте"}},
     {title:"Деньги, жильё или выплаты",type:"Помощь",description:"Материалы о бюджете и о том, где искать социальную поддержку.",keywords:"деньги денег финансы бюджет расходы траты жилье жильё выплаты долги доходы помощь поддержка",icon:"support",action:{view:"help",issue:"Деньги, жильё или выплаты"}},
     {title:"Частые ссоры и непонимание",type:"Помощь",description:"Материалы о конфликтах, паузах и возвращении к непростому разговору.",keywords:"ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида общение разговор",icon:"favorite",action:{view:"help",issue:"Частые ссоры и непонимание"}},
@@ -271,7 +272,9 @@
       chip.setAttribute("aria-selected",active?"true":"false");
     });
     const category=button.dataset.filter;
-    $$(".practice-item").forEach(card=>{card.hidden=category!=="all" && card.dataset.category!==category;});
+    $(".practice-item").forEach(card=>{card.hidden=category!=="all" && card.dataset.category!==category;});
+    const dialogueSection=$("#practice-dialogues");
+    if(dialogueSection) dialogueSection.hidden=category!=="all" && category!=="dialogs";
   }));
 
   // A short, non-diagnostic demo questionnaire. It creates a discussion prompt, not a score.
