@@ -191,7 +191,7 @@
     });
     $("#theme-collection-dialog").showModal();
   }
-  $("[data-theme-collection]").forEach(button=>button.addEventListener("click",()=>openThemeCollection(button.dataset.themeCollection)));
+  $$("[data-theme-collection]").forEach(button=>button.addEventListener("click",()=>openThemeCollection(button.dataset.themeCollection)));
 
   function openDialog(id){
     const dialog=$("#"+id);
