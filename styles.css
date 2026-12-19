@@ -1662,3 +1662,64 @@ body{
   .issue-grid .issue-row>.i{top:50%;transform:translateY(-50%)}
   .onboarding-panel{padding:18px 16px 20px}
 }
+
+
+/* ===== TZ v2: "Темы для разговора" unified as a format inside the main practices grid ===== */
+.filter-chip-topics{
+  border-color:#9C82C4;
+  background:#F4EEFC;
+  color:#4A2E75;
+}
+.filter-chip-topics.selected{
+  background:#5A3890;
+  border-color:#5A3890;
+  color:#fff;
+}
+.card-tone-topic{
+  border-color:#CDB8EB;
+}
+.pill-topics{
+  background:#E8DCF8;
+  color:#442670;
+}
+.visual-topic-home{background:linear-gradient(145deg,#E6D9F8,#C9B3EC)}
+.visual-topic-money{background:linear-gradient(145deg,#FCE2CF,#F0BC9A)}
+.visual-topic-boundaries{background:linear-gradient(145deg,#D4EFE0,#9AD1B5)}
+.visual-topic-family{background:linear-gradient(145deg,#FCD8E6,#E5A8C4)}
+.visual-topic-talk{background:linear-gradient(145deg,#DDE2F8,#AEB9E8)}
+.visual-topic-plans{background:linear-gradient(145deg,#F7E9C8,#E5CE95)}
+.content-card[data-category="dialogs"] .visual-big{color:#3F2A56}
+.content-card[data-category="dialogs"] .content-card-body{
+  display:flex;
+  flex-direction:column;
+}
+.content-card[data-category="dialogs"] h3{
+  min-height:0;
+  margin-bottom:6px;
+}
+.content-card[data-category="dialogs"] .meta-line{
+  flex-wrap:wrap;
+  row-gap:4px;
+}
+.content-card p.topic-card-note{
+  min-height:0;
+  margin:0 0 8px;
+  font-size:11px;
+  line-height:1.35;
+  color:#5A4D69;
+}
+.content-card p.topic-card-example{
+  min-height:0;
+  margin:0 0 10px;
+  padding:8px 9px;
+  border-radius:11px;
+  background:#F6F1FC;
+  border:1px solid #E3D7F2;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.32;
+  color:#2F1B4A;
+}
+@media(max-width:390px){
+  .practice-grid{grid-template-columns:1fr}
+}

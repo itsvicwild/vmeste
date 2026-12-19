@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
-<link rel="stylesheet" href="styles.css?v=rework-tz-20261219">
-<script src="app.js?v=rework-tz-20261219" defer></script>
+<link rel="stylesheet" href="styles.css?v=rework-tz-v2-20261219">
+<script src="app.js?v=rework-tz-v2-20261219" defer></script>
 </head>
 <body>
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -146,7 +146,7 @@
   <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="tests">Мини-тесты</button>
   <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="cards">Карточки</button>
   <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="materials">Материалы</button>
-  <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="dialogs">Темы</button>
+  <button class="filter-chip filter-chip-topics" type="button" role="tab" aria-selected="false" data-filter="dialogs">Темы для разговора</button>
   <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="programs">Программы</button>
 </div>
 
@@ -239,29 +239,102 @@
       <button class="card-link" type="button" data-open="material-dialog">Посмотреть <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
-</section>
 
-<section class="practice-dialogues" id="practice-dialogues" aria-labelledby="practice-dialogues-title">
-  <div class="section-heading topics-heading">
-    <div>
-      <span class="section-kicker">ДЛЯ ОБСУЖДЕНИЯ ВДВОЁМ</span>
-      <h2 id="practice-dialogues-title">Темы для разговора</h2>
-      <p class="topics-intro">Подборка тем и вопросов, чтобы спокойно поговорить с партнёром. Это не чат с другими пользователями и не скрипты психолога.</p>
+  <article class="content-card card-tone-topic practice-item" data-category="dialogs">
+    <div class="card-visual visual-topic-home">
+      <span class="visual-big">⌂</span>
+      <span class="visual-caption">ВОПРОСЫ</span>
+      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
+      <i>♡</i>
     </div>
-  </div>
-  <button class="topic-example-card" type="button" data-topic="Быт и обязанности">
-    <span class="topic-example-label">ПРИМЕР ТЕМЫ И ВОПРОСА</span>
-    <b>«Как вам удобнее распределять повседневные дела?»</b>
-    <span class="topic-example-meta">Тема: Быт и обязанности · открыть <span class="i tiny">arrow_forward</span></span>
-  </button>
-  <div class="topic-grid">
-    <button class="topic-card topic-home" type="button" data-topic="Быт и обязанности"><span class="topic-symbol">⌂</span><b>Быт и обязанности</b><small>Как распределять дела</small><span class="i">chevron_right</span></button>
-    <button class="topic-card topic-money" type="button" data-topic="Деньги и бюджет"><span class="topic-symbol">₽</span><b>Деньги и бюджет</b><small>Общие и личные расходы</small><span class="i">chevron_right</span></button>
-    <button class="topic-card topic-boundaries" type="button" data-topic="Личные границы"><span class="topic-symbol">☼</span><b>Личные границы</b><small>Время и пространство</small><span class="i">chevron_right</span></button>
-    <button class="topic-card topic-family" type="button" data-topic="Родственники"><span class="topic-symbol">♡</span><b>Родственники</b><small>Контакт и самостоятельность</small><span class="i">chevron_right</span></button>
-    <button class="topic-card topic-talk" type="button" data-topic="Общение и разногласия"><span class="topic-symbol">…</span><b>Общение и разногласия</b><small>Как обсуждать сложное</small><span class="i">chevron_right</span></button>
-    <button class="topic-card topic-plans" type="button" data-topic="Совместные планы"><span class="topic-symbol">✦</span><b>Совместные планы</b><small>Чего хочется вместе</small><span class="i">chevron_right</span></button>
-  </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <h3>Быт и обязанности</h3>
+      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
+      <p class="topic-card-example">«Как вам удобнее распределять повседневные дела?»</p>
+      <button class="card-link" type="button" data-topic="Быт и обязанности">Открыть тему <span class="i tiny">arrow_forward</span></button>
+    </div>
+  </article>
+
+  <article class="content-card card-tone-topic practice-item" data-category="dialogs">
+    <div class="card-visual visual-topic-money">
+      <span class="visual-big">₽</span>
+      <span class="visual-caption">ВОПРОСЫ</span>
+      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
+      <i>✦</i>
+    </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <h3>Деньги и бюджет</h3>
+      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
+      <p class="topic-card-example">«Как вам комфортнее планировать общие расходы?»</p>
+      <button class="card-link" type="button" data-topic="Деньги и бюджет">Открыть тему <span class="i tiny">arrow_forward</span></button>
+    </div>
+  </article>
+
+  <article class="content-card card-tone-topic practice-item" data-category="dialogs">
+    <div class="card-visual visual-topic-boundaries">
+      <span class="visual-big">☼</span>
+      <span class="visual-caption">ВОПРОСЫ</span>
+      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
+      <i>✳</i>
+    </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <h3>Личные границы</h3>
+      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
+      <p class="topic-card-example">«Как вам удобнее планировать время для себя?»</p>
+      <button class="card-link" type="button" data-topic="Личные границы">Открыть тему <span class="i tiny">arrow_forward</span></button>
+    </div>
+  </article>
+
+  <article class="content-card card-tone-topic practice-item" data-category="dialogs">
+    <div class="card-visual visual-topic-family">
+      <span class="visual-big">♡</span>
+      <span class="visual-caption">ВОПРОСЫ</span>
+      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
+      <i>✦</i>
+    </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <h3>Родственники</h3>
+      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
+      <p class="topic-card-example">«Как комфортнее планировать встречи с родственниками?»</p>
+      <button class="card-link" type="button" data-topic="Родственники">Открыть тему <span class="i tiny">arrow_forward</span></button>
+    </div>
+  </article>
+
+  <article class="content-card card-tone-topic practice-item" data-category="dialogs">
+    <div class="card-visual visual-topic-talk">
+      <span class="visual-big">…</span>
+      <span class="visual-caption">ВОПРОСЫ</span>
+      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
+      <i>♡</i>
+    </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <h3>Общение и разногласия</h3>
+      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
+      <p class="topic-card-example">«Как удобнее возвращаться к непростому разговору?»</p>
+      <button class="card-link" type="button" data-topic="Общение и разногласия">Открыть тему <span class="i tiny">arrow_forward</span></button>
+    </div>
+  </article>
+
+  <article class="content-card card-tone-topic practice-item" data-category="dialogs">
+    <div class="card-visual visual-topic-plans">
+      <span class="visual-big">✦</span>
+      <span class="visual-caption">ВОПРОСЫ</span>
+      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
+      <i>✳</i>
+    </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <h3>Совместные планы</h3>
+      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
+      <p class="topic-card-example">«Как вам удобнее выбирать общие планы?»</p>
+      <button class="card-link" type="button" data-topic="Совместные планы">Открыть тему <span class="i tiny">arrow_forward</span></button>
+    </div>
+  </article>
 </section>
 </section>
 

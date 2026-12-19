@@ -507,8 +507,6 @@
     });
     const category=button.dataset.filter;
     $$(".practice-item").forEach(card=>{card.hidden=category!=="all" && card.dataset.category!==category;});
-    const dialogueSection=$("#practice-dialogues");
-    if(dialogueSection) dialogueSection.hidden=category!=="all" && category!=="dialogs";
   }));
 
   // A short, non-diagnostic demo questionnaire. It creates a discussion prompt, not a score.
