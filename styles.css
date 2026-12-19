@@ -880,3 +880,785 @@ h3{font-weight:800;letter-spacing:-.4px}
   .theme-collection-card,.content-card,.help-practice-item,.issue-grid .issue-row{transition:none}
 }
 .practice-hero .hero-bookmark{top:12px;right:12px;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff}
+
+
+/* ===== TZ Rework: visual hierarchy, color differentiation, onboarding, unified tasks, topics & safety ===== */
+
+/* 1. Stronger typography scale & contrast across sections */
+:root{
+  --ink:#1D1426;
+  --ink-soft:#433650;
+  --muted:#5E5269;
+  --card-border:#E4DCEC;
+}
+body{
+  background:radial-gradient(ellipse at 10% 0%,rgba(234,221,255,.55),transparent 36rem),
+             radial-gradient(ellipse at 92% 24%,rgba(255,216,228,.45),transparent 32rem),
+             #F1ECF5;
+  color:var(--ink);
+}
+.topbar-info-button{
+  width:38px;
+  height:38px;
+  border-radius:14px;
+  background:var(--surface-container);
+  color:var(--primary-dark);
+  transition:background .15s ease,transform .15s ease;
+}
+.topbar-info-button:hover{background:#E3D6F3}
+.topbar-info-button:active{transform:scale(.95)}
+.topbar-info-button .i{font-size:21px}
+
+.page-intro h1,.greeting-row h1{
+  font-size:clamp(30px,7.5vw,38px);
+  font-weight:850;
+  letter-spacing:-1.4px;
+  line-height:1.06;
+  color:var(--ink);
+}
+.page-subtitle{
+  margin:6px 0 0;
+  font-size:13px;
+  line-height:1.4;
+  color:var(--muted);
+  font-weight:500;
+}
+.section-kicker{
+  display:inline-block;
+  margin-bottom:5px;
+  padding:3px 9px;
+  border-radius:999px;
+  background:#EFE6FA;
+  color:#513276;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.section-heading h2{
+  font-size:22px;
+  font-weight:850;
+  letter-spacing:-.6px;
+  color:var(--ink);
+}
+.muted,.small-copy{color:var(--muted)}
+
+/* 2. Curated heading on Главная ("Полезное для вас сегодня") */
+.curated-heading{
+  padding-bottom:10px;
+  margin-bottom:14px;
+  border-bottom:1.5px solid #EAE1F2;
+  align-items:flex-end;
+}
+.curated-heading-inner h2{
+  margin:0;
+  font-size:22px;
+  line-height:1.15;
+  color:#2B1942;
+}
+.story-title{font-size:15px;line-height:1.12}
+.story-meta{font-size:11px;font-weight:650}
+
+/* 3. Unified "Задания на сегодня" card */
+.today-card{
+  margin-bottom:12px;
+  padding:22px 18px 18px;
+}
+.today-kicker{
+  display:inline-block;
+  margin-bottom:6px;
+  padding:3px 8px;
+  border-radius:999px;
+  background:rgba(255,255,255,.16);
+  color:#F6EEFF;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.08em;
+}
+.today-top h2{
+  font-size:24px;
+  line-height:1.12;
+  margin:0 0 4px;
+  color:#fff;
+}
+.today-subtitle{
+  margin:0;
+  font-size:12px;
+  line-height:1.35;
+  color:rgba(255,255,255,.84);
+}
+.today-tasks{
+  background:#FFFFFF;
+  border-radius:22px;
+  padding:6px 14px 10px;
+  box-shadow:inset 0 0 0 1px rgba(80,49,118,.08);
+}
+.task-row{
+  min-height:68px;
+  padding:10px 0;
+  gap:11px;
+  border-bottom:1px solid #ECE6F2;
+}
+.task-copy{gap:3px}
+.task-copy b{
+  font-size:14px;
+  line-height:1.25;
+  font-weight:800;
+  color:var(--ink);
+}
+.task-copy small{
+  font-size:12px;
+  line-height:1.35;
+  color:var(--muted);
+}
+.item-type-badge{
+  display:inline-flex;
+  align-items:center;
+  align-self:flex-start;
+  padding:2px 7px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.badge-task{
+  background:#F0E9F8;
+  color:#513276;
+}
+.badge-question{
+  background:#FBE2EC;
+  color:#8E2B57;
+}
+.today-question-row{
+  margin:10px -6px 2px;
+  padding:13px 12px;
+  border-radius:16px;
+  background:linear-gradient(145deg,#FDF1F6,#F4EDFA);
+  border:1.5px solid #EBD4E2;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.today-question-row.is-answered{
+  background:linear-gradient(145deg,#EDF7F1,#F1EEF9);
+  border-color:#C7E4D3;
+}
+.today-question-row.is-answered .badge-question{
+  background:#D6EEE0;
+  color:#1E5B3E;
+}
+.today-question-head{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+}
+.question-icon{
+  background:#674B98;
+  color:#fff;
+  font-family:Georgia,serif;
+  font-size:21px;
+  font-weight:700;
+}
+.today-question-btn{
+  align-self:flex-start;
+  min-height:38px;
+  padding:0 15px;
+  font-size:12px;
+}
+
+/* 4. Onboarding dialog */
+.onboarding-dialog{
+  width:min(calc(100% - 26px),420px);
+  max-width:420px;
+}
+.onboarding-panel{
+  background:#FFFBFE;
+  border-radius:30px 30px 30px 10px;
+  padding:20px 20px 22px;
+  box-shadow:0 24px 64px rgba(32,18,52,.28);
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.onboarding-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.onboarding-dots{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.onboarding-dot{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:#DFD5E8;
+  transition:width .2s ease,background .2s ease;
+}
+.onboarding-dot.active{
+  width:24px;
+  background:#513276;
+}
+.onboarding-skip{
+  border:0;
+  background:transparent;
+  color:#6A5B7B;
+  font-size:13px;
+  font-weight:700;
+  padding:6px 8px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.onboarding-skip:hover{background:#F3ECF9;color:#3F2462}
+.onboarding-body{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding:4px 6px 0;
+}
+.onboarding-visual{
+  width:104px;
+  height:104px;
+  border-radius:32px 32px 32px 10px;
+  display:grid;
+  place-items:center;
+  font-family:Georgia,serif;
+  font-size:52px;
+  margin-bottom:18px;
+  box-shadow:0 12px 28px rgba(64,42,96,.12);
+}
+.onboarding-theme-welcome{background:linear-gradient(145deg,#E6D7FB,#FFD8E4);color:#503276}
+.onboarding-theme-home{background:linear-gradient(145deg,#5A3F93,#8B68BD);color:#FFE2EB}
+.onboarding-theme-practices{background:linear-gradient(145deg,#CDEEDE,#E4F3EA);color:#1F5E45}
+.onboarding-theme-help{background:linear-gradient(145deg,#FDE2D4,#F9DCE8);color:#8D3B56}
+.onboarding-kicker{
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.1em;
+  color:#6D5293;
+  margin-bottom:6px;
+}
+.onboarding-body h2{
+  font-size:26px;
+  line-height:1.12;
+  letter-spacing:-.7px;
+  margin:0 0 10px;
+  color:var(--ink);
+}
+.onboarding-body p{
+  font-size:14px;
+  line-height:1.48;
+  color:var(--ink-soft);
+  margin:0 0 16px;
+  max-width:330px;
+}
+.onboarding-example{
+  width:100%;
+  padding:12px 14px;
+  border-radius:16px;
+  background:#F4EEF9;
+  border:1px solid #E4D9EF;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  text-align:left;
+}
+.onboarding-example small{
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.07em;
+  color:#6B548B;
+}
+.onboarding-example b{
+  font-size:13px;
+  line-height:1.35;
+  color:var(--ink);
+}
+.onboarding-actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:2px;
+}
+.onboarding-actions .button{
+  min-height:46px;
+  font-size:14px;
+  padding:0 20px;
+}
+
+/* 5. Практики: "Моя подборка" standalone bar + hero + distinct card styling */
+.practice-page-heading{
+  display:block;
+  margin-bottom:14px;
+}
+.practice-page-heading h1{margin:0}
+.my-collection-bar{
+  margin:0 0 18px;
+}
+.collection-open-bar{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  border:1.5px solid #D3C1E8;
+  border-radius:20px 20px 20px 7px;
+  background:linear-gradient(125deg,#F7F1FC,#EFE6FA);
+  color:var(--ink);
+  text-align:left;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(74,47,114,.07);
+  transition:transform .15s ease,border-color .15s ease,background .15s ease;
+}
+.collection-open-bar:hover{border-color:#A888CF}
+.collection-open-bar:active{transform:scale(.985)}
+.collection-bar-icon{
+  width:42px;
+  height:42px;
+  flex:none;
+  border-radius:14px 14px 14px 5px;
+  background:#513276;
+  color:#fff;
+  display:grid;
+  place-items:center;
+}
+.collection-bar-icon .i{font-size:22px}
+.collection-bar-copy{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  flex:1;
+  min-width:0;
+}
+.collection-bar-copy b{font-size:15px;font-weight:850;color:#2E1947}
+.collection-bar-copy small{font-size:12px;color:#5D4E70}
+.collection-open-bar .collection-count{
+  min-width:26px;
+  height:26px;
+  padding:0 8px;
+  font-size:12px;
+  font-weight:850;
+  background:#513276;
+  color:#fff;
+}
+.collection-bar-arrow{color:#5E4287;font-size:22px}
+
+.practice-hero{margin-bottom:24px}
+.hero-copy p.program-home-progress{
+  margin:0 0 12px;
+  min-height:0;
+  font-size:12px;
+  font-weight:700;
+  color:#F1E7FF;
+}
+.hero-copy p.program-home-progress:empty{display:none}
+.hero-tag{font-size:10px;letter-spacing:.1em}
+
+.filter-chip{
+  font-size:12px;
+  font-weight:650;
+  color:#3F324F;
+  border:1.5px solid #CFC2DC;
+  background:#fff;
+}
+.filter-chip.selected{
+  background:#4B2D70;
+  border-color:#4B2D70;
+  color:#fff;
+}
+
+.practice-grid{gap:13px}
+.content-card{
+  background:#FFFFFF;
+  border:1.5px solid #E5DDEE;
+  box-shadow:0 6px 16px rgba(48,30,72,.06);
+}
+.card-tone-habits{border-color:#EFC9B8}
+.card-tone-exercise{border-color:#CFC0ED}
+.card-tone-test{border-color:#B5DFCD}
+.card-tone-test-alt{border-color:#ECC2D6}
+.card-tone-cards{border-color:#D7C4EC}
+.card-tone-materials{border-color:#BBD6CE}
+
+.visual-habits{background:linear-gradient(145deg,#FFD6C2,#F2A48B)}
+.visual-exercise{background:linear-gradient(145deg,#DFCCFF,#A88CE0)}
+.visual-test{background:linear-gradient(145deg,#C4EEDB,#6DB99E)}
+.visual-test-alt{background:linear-gradient(145deg,#FFD0E0,#DC94B8)}
+.visual-cards{background:linear-gradient(145deg,#F6DAE8,#DECFF7)}
+.visual-materials{background:linear-gradient(145deg,#CBE7E0,#B7CBE8)}
+.visual-caption{
+  font-size:10px;
+  color:#2F233A;
+  background:rgba(255,255,255,.72);
+  padding:3px 7px;
+  border-radius:999px;
+}
+.card-visual .practice-award{
+  font-size:10px;
+  color:#2E213B;
+}
+.practice-grid .content-card-body{padding:12px 13px 13px}
+.practice-grid .meta-line{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:8px;
+  font-size:11px;
+  letter-spacing:0;
+}
+.practice-grid .meta-line>span:last-child{
+  color:#5B5066;
+  font-weight:600;
+}
+.format-pill{
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.02em;
+}
+.pill-habits{background:#FCE5D8;color:#7C3B22}
+.pill-exercise{background:#EAE0FA;color:#472A7A}
+.pill-test{background:#D5F0E3;color:#1D5C43}
+.pill-test-alt{background:#FADCE8;color:#7D2C52}
+.pill-cards{background:#EFE0F5;color:#5D2F76}
+.pill-materials{background:#D8EAE7;color:#1E5650}
+
+.content-card h3{
+  font-size:15px;
+  line-height:1.25;
+  min-height:38px;
+  margin:0 0 8px;
+  color:var(--ink);
+}
+.card-link{
+  font-size:12px;
+  font-weight:800;
+  color:#4F3079;
+}
+
+/* 6. "Темы для разговора" section */
+.practice-dialogues{
+  margin-top:30px;
+  padding-top:22px;
+  border-top:1.5px solid #E6DDEF;
+}
+.topics-heading h2{margin:0 0 6px}
+.topics-intro{
+  margin:0;
+  font-size:13px;
+  line-height:1.45;
+  color:var(--ink-soft);
+}
+.topic-example-card{
+  width:100%;
+  margin:14px 0 14px;
+  padding:14px 15px;
+  border:1.5px solid #D3C1E8;
+  border-radius:18px 18px 18px 6px;
+  background:linear-gradient(135deg,#F6EFFC,#FFF5F8);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:5px;
+  text-align:left;
+  cursor:pointer;
+  transition:transform .15s ease,border-color .15s ease;
+}
+.topic-example-card:hover{border-color:#9C7EC6}
+.topic-example-card:active{transform:scale(.99)}
+.topic-example-label{
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.07em;
+  color:#6A4598;
+}
+.topic-example-card b{
+  font-size:14px;
+  line-height:1.3;
+  color:#25153A;
+}
+.topic-example-meta{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:12px;
+  font-weight:700;
+  color:#513276;
+}
+.topic-card{
+  min-height:132px;
+  border:1px solid rgba(48,32,70,.08);
+}
+.topic-card b{font-size:13px;color:var(--ink)}
+.topic-card small{font-size:11px;line-height:1.3;color:#4D4159}
+.topic-home{background:#E8DDF7}
+.topic-money{background:#FBE2D1}
+.topic-boundaries{background:#D9EFE2}
+.topic-family{background:#FADCE8}
+.topic-talk{background:#E2E5F8}
+.topic-plans{background:#F5E9CE}
+
+/* 7. Помощь: simplified entry + distinct category cards */
+.help-welcome-card{
+  padding:18px 18px 16px;
+  margin:0 0 18px;
+  border:1px solid #E3D4F1;
+  background:linear-gradient(125deg,#EFE5FA,#FBEAF0);
+}
+.help-pilot-tag{font-size:10px}
+.help-welcome-card h2{
+  margin:10px 0 0;
+  font-size:24px;
+  line-height:1.15;
+  color:#2A1740;
+}
+.help-category-label{
+  margin:18px 0 9px;
+  color:#4D3D60;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.06em;
+}
+.issue-grid .issue-row{
+  background:#FFFFFF;
+  border:1.5px solid #E4DCEC;
+  border-top-width:4px;
+  min-height:136px;
+  padding:14px 13px;
+  box-shadow:0 4px 12px rgba(48,30,72,.05);
+}
+.issue-grid .issue-row b{
+  font-size:14px;
+  line-height:1.25;
+  color:var(--ink);
+}
+.issue-grid .issue-row small{
+  font-size:12px;
+  line-height:1.35;
+  color:var(--ink-soft);
+}
+.issue-accent-mint{border-top-color:#539F7B!important}
+.issue-accent-pink{border-top-color:#C75D84!important}
+.issue-accent-lilac{border-top-color:#7A5BB0!important}
+.issue-accent-sand{border-top-color:#C29252!important}
+.issue-accent-peach{border-top-color:#CC7556!important}
+.issue-accent-lavender{border-top-color:#6451A6!important}
+
+/* 8. Standalone high-visibility "Дом небезопасен" safety block */
+.safety-block{
+  margin:26px 0 6px;
+  padding:18px 16px;
+  border-radius:24px 24px 24px 8px;
+  background:#FFF2F2;
+  border:2px solid #C63B4D;
+  box-shadow:0 10px 24px rgba(168,50,73,.12);
+}
+.safety-block-head{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:14px;
+}
+.safety-block-icon{
+  width:46px;
+  height:46px;
+  flex:none;
+  border-radius:15px 15px 15px 5px;
+  background:#A83249;
+  color:#fff;
+  display:grid;
+  place-items:center;
+}
+.safety-block-icon .i{font-size:25px}
+.safety-block-kicker{
+  display:inline-block;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.08em;
+  color:#9B253A;
+  margin-bottom:3px;
+}
+.safety-block-head h2{
+  margin:0 0 4px;
+  font-size:22px;
+  line-height:1.12;
+  color:#5A1220;
+}
+.safety-block-text{
+  margin:0;
+  font-size:13px;
+  line-height:1.4;
+  color:#6A2E39;
+}
+.safety-block .emergency-contacts{
+  margin:0 0 12px;
+  gap:10px;
+}
+.safety-block .emergency-contact{
+  min-height:82px;
+  padding:13px;
+  transition:transform .15s ease;
+}
+.safety-block .emergency-contact:active{transform:scale(.98)}
+.safety-block .emergency-112{
+  background:#A83249;
+  color:#fff;
+}
+.safety-block .emergency-women{
+  background:#FFFFFF;
+  color:#4A1525;
+  border:1.5px solid #D99AA6;
+}
+.safety-block .emergency-label{
+  font-size:11px;
+  line-height:1.25;
+  font-weight:700;
+}
+.safety-route-button{
+  width:100%;
+  min-height:42px;
+  padding:0 14px;
+  border:1px solid #DCADB6;
+  border-radius:14px;
+  background:rgba(255,255,255,.78);
+  color:#7D1F31;
+  font-size:13px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  cursor:pointer;
+}
+.safety-route-button:hover{background:#FFFFFF}
+
+/* 9. Progressive Help detail flow visual separation */
+.help-detail{
+  background:#FFFFFF;
+  border:1.5px solid #E5DDEE;
+  padding:18px 16px;
+}
+.help-detail.is-safety{
+  background:#FFF9F9;
+  border-color:#E7BCC3;
+}
+.back-link{
+  font-size:13px;
+  font-weight:800;
+  padding:4px 0 12px;
+}
+.route-badge{
+  display:inline-block;
+  padding:3px 9px;
+  border-radius:999px;
+  background:#EFE6FA;
+  color:#513276;
+  font-size:10px;
+  font-weight:850;
+}
+.help-detail.is-safety .route-badge{
+  background:#F9DADF;
+  color:#8D2234;
+}
+.help-route-heading h2{
+  margin:8px 0 8px;
+  font-size:23px;
+  color:var(--ink);
+}
+.help-issue-description{
+  margin:0;
+  font-size:14px;
+  line-height:1.45;
+  color:var(--ink-soft);
+}
+.help-stage-block{
+  margin:0 0 18px;
+  padding:14px;
+  border-radius:20px 20px 20px 7px;
+}
+.help-solutions-section{
+  background:#F3EEF9;
+  border:1px solid #DFD3EE;
+}
+.help-articles-section{
+  background:#F0F6F3;
+  border:1px solid #CDE3D8;
+}
+.help-related-practices{
+  background:#FBF2F6;
+  border:1px solid #ECD5E0;
+}
+.help-stage-head{
+  margin-bottom:10px;
+}
+.help-stage-head h3{
+  margin:6px 0 0;
+  font-size:16px;
+  font-weight:850;
+  color:var(--ink);
+}
+.stage-chip{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.06em;
+}
+.stage-chip-solutions{background:#E2D5F3;color:#46286E}
+.stage-chip-articles{background:#D3EADC;color:#1D573F}
+.stage-chip-practices{background:#F6D9E6;color:#7A2B4F}
+.help-solution-card{
+  background:#FFFFFF;
+  border:1px solid #E3D8F0;
+}
+.help-solution-card b{font-size:13px;color:var(--ink)}
+.help-solution-card p{font-size:12px;color:var(--ink-soft)}
+.help-article summary{font-size:13px;color:var(--ink)}
+.help-article p{font-size:12px;color:var(--ink-soft)}
+.help-next-specialist{
+  padding:16px;
+  border:1.5px solid #E6CFAF;
+  background:#FDF6EC;
+  border-radius:22px 22px 22px 7px;
+}
+.help-next-label{
+  color:#855A2A;
+  font-size:10px;
+}
+.help-next-specialist h3{font-size:17px;color:var(--ink)}
+.help-specialist-teaser b{font-size:14px;color:var(--ink)}
+.help-specialist-teaser small{font-size:12px;color:var(--ink-soft)}
+.help-partner-status{font-size:12px;color:#6E573B;border-top-color:#EAD9C1}
+
+/* Nav readability */
+.nav-item{font-size:11px}
+
+/* Mobile polish */
+@media(max-width:420px){
+  .emergency-contacts{grid-template-columns:1fr}
+  .issue-grid{grid-template-columns:1fr}
+  .issue-grid .issue-row{
+    min-height:84px;
+    flex-direction:row;
+    align-items:center;
+    border-top-width:1.5px;
+    border-left-width:5px;
+  }
+  .issue-accent-mint{border-left-color:#539F7B!important;border-top-color:#E4DCEC!important}
+  .issue-accent-pink{border-left-color:#C75D84!important;border-top-color:#E4DCEC!important}
+  .issue-accent-lilac{border-left-color:#7A5BB0!important;border-top-color:#E4DCEC!important}
+  .issue-accent-sand{border-left-color:#C29252!important;border-top-color:#E4DCEC!important}
+  .issue-accent-peach{border-left-color:#CC7556!important;border-top-color:#E4DCEC!important}
+  .issue-accent-lavender{border-left-color:#6451A6!important;border-top-color:#E4DCEC!important}
+  .issue-grid .issue-row>.i{top:50%;transform:translateY(-50%)}
+  .onboarding-panel{padding:18px 16px 20px}
+}

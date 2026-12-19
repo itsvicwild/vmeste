@@ -23,7 +23,10 @@
   }
 
   $$("[data-nav]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.nav)));
-  $$("[data-go]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.go)));
+  $$("[data-go]").forEach(button=>button.addEventListener("click",event=>{
+    if(button.tagName==="A") event.preventDefault();
+    showView(button.dataset.go);
+  }));
 
   let toastTimer;
   function toast(message){
@@ -35,7 +38,9 @@
   }
   $$("[data-toast]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.toast)));
 
-  // Local prototype library: favourites and recently opened. Personal text answers are not stored.
+  // Local prototype library: favourites and recently opened.
+  // "program-21" is intentionally excluded from "Моя подборка" and lives standalone in Practices.
+  const NON_COLLECTIBLE_IDS = new Set(["program-21"]);
   const practiceCatalog={
     "program-21":{title:"21 день вместе",type:"Программа",dialog:"program-dialog"},
     "habit-rituals":{title:"Маленькие ритуалы",type:"Привычка",dialog:"habits-dialog"},
@@ -45,6 +50,9 @@
     "short-materials":{title:"Короткие материалы",type:"Материал",dialog:"material-dialog"},
     "daily-question":{title:"Вопрос дня",type:"Карточка",dialog:"question-dialog"}
   };
+  function isCollectible(id){
+    return Boolean(practiceCatalog[id]) && !NON_COLLECTIBLE_IDS.has(id);
+  }
   function readLocalArray(key){
     try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(item=>typeof item==="string"):[];}
     catch(error){return [];}
@@ -53,12 +61,18 @@
     try{localStorage.setItem(key,JSON.stringify(value));}
     catch(error){toast("Браузер не разрешил сохранить подборку на этом устройстве.");}
   }
-  let favoriteIds=readLocalArray("vmeste:favorites");
-  let recentIds=readLocalArray("vmeste:recent").filter(id=>practiceCatalog[id]);
+  let favoriteIds=Array.from(new Set(readLocalArray("vmeste:favorites").filter(isCollectible)));
+  let recentIds=Array.from(new Set(readLocalArray("vmeste:recent").filter(isCollectible)));
+  // Persist sanitized list if old entries (like program-21) were present.
+  writeLocalArray("vmeste:favorites",favoriteIds);
+  writeLocalArray("vmeste:recent",recentIds);
   let collectionTab="favorites";
+
   function syncFavoriteButtons(){
     $$("[data-favorite-item]").forEach(button=>{
-      const saved=favoriteIds.includes(button.dataset.favoriteItem);
+      const id=button.dataset.favoriteItem;
+      if(!isCollectible(id)) return;
+      const saved=favoriteIds.includes(id);
       button.setAttribute("aria-pressed",saved?"true":"false");
       button.classList.toggle("is-saved",saved);
       const icon=button.querySelector(".i");
@@ -85,7 +99,7 @@
     $("#collection-tab-recent").classList.toggle("active",collectionTab==="recent");
     $("#collection-tab-favorites").setAttribute("aria-selected",collectionTab==="favorites"?"true":"false");
     $("#collection-tab-recent").setAttribute("aria-selected",collectionTab==="recent"?"true":"false");
-    const validIds=ids.filter(id=>practiceCatalog[id]);
+    const validIds=ids.filter(isCollectible);
     if(!validIds.length){
       const empty=document.createElement("div");
       empty.className="collection-empty";
@@ -95,7 +109,7 @@
       const title=document.createElement("b");
       title.textContent=collectionTab==="favorites"?"Пока ничего не сохранено":"Здесь появятся недавно открытые материалы";
       const hint=document.createElement("p");
-      hint.textContent=collectionTab==="favorites"?"Добавляйте практики и программы в избранное, чтобы быстро находить их снова.":"Открытые материалы будут собраны здесь автоматически.";
+      hint.textContent=collectionTab==="favorites"?"Нажмите на значок закладки на карточке практики, чтобы сохранить её здесь.":"Открытые практики и материалы появятся здесь автоматически.";
       empty.append(icon,title,hint);
       list.append(empty);
       return;
@@ -125,15 +139,18 @@
     });
   }
   function toggleFavorite(id){
-    if(!practiceCatalog[id]) return;
+    if(!isCollectible(id)){
+      toast("Эта программа доступна отдельно и не добавляется в «Мою подборку».");
+      return;
+    }
     favoriteIds=favoriteIds.includes(id)?favoriteIds.filter(item=>item!==id):[id,...favoriteIds];
     writeLocalArray("vmeste:favorites",favoriteIds);
     syncFavoriteButtons();
     if($("#collection-dialog")?.open) renderCollection();
-    toast(favoriteIds.includes(id)?"Добавлено в избранное":"Убрано из избранного");
+    toast(favoriteIds.includes(id)?"Добавлено в «Мою подборку»":"Убрано из «Моей подборки»");
   }
   function rememberRecent(id){
-    if(!practiceCatalog[id]) return;
+    if(!isCollectible(id)) return;
     recentIds=[id,...recentIds.filter(item=>item!==id)].slice(0,12);
     writeLocalArray("vmeste:recent",recentIds);
   }
@@ -151,48 +168,6 @@
   });
   syncFavoriteButtons();
 
-
-  const themeCollections={
-    "quality-time":{title:"Как провести время вместе",description:"Небольшие идеи, чтобы чаще выбирать время друг для друга.",items:["habit-rituals","card-deck","daily-question"]},
-    "know-each-other":{title:"Узнать друг друга лучше",description:"Вопросы и упражнения для новых разговоров.",items:["daily-question","card-deck","quiz-communication"]},
-    "more-warmth":{title:"Больше тепла каждый день",description:"Простые ритуалы и совместные шаги.",items:["habit-rituals","program-21","exercise-listening"]},
-    "important-talks":{title:"Разговоры о важном",description:"Практики, которые помогают начать непростой разговор.",items:["exercise-listening","quiz-communication","short-materials"]}
-  };
-  function openThemeCollection(id){
-    const collection=themeCollections[id];
-    if(!collection) return;
-    $("#theme-collection-title").textContent=collection.title;
-    $("#theme-collection-description").textContent=collection.description;
-    const list=$("#theme-collection-list");
-    list.replaceChildren();
-    collection.items.forEach(itemId=>{
-      const item=practiceCatalog[itemId];
-      if(!item) return;
-      const button=document.createElement("button");
-      button.type="button";
-      button.className="collection-item";
-      const copy=document.createElement("span");
-      copy.className="collection-item-copy";
-      const type=document.createElement("small");
-      type.textContent=item.type;
-      const title=document.createElement("b");
-      title.textContent=item.title;
-      copy.append(type,title);
-      const arrow=document.createElement("span");
-      arrow.className="i";
-      arrow.textContent="chevron_right";
-      button.append(copy,arrow);
-      button.addEventListener("click",()=>{
-        $("#theme-collection-dialog").close();
-        if(item.quiz) startQuiz();
-        else openDialog(item.dialog);
-      });
-      list.append(button);
-    });
-    $("#theme-collection-dialog").showModal();
-  }
-  $$("[data-theme-collection]").forEach(button=>button.addEventListener("click",()=>openThemeCollection(button.dataset.themeCollection)));
-
   function openDialog(id){
     const dialog=$("#"+id);
     if(dialog && typeof dialog.showModal==="function") dialog.showModal();
@@ -208,8 +183,102 @@
     if(event.target===dialog) dialog.close();
   }));
 
+  // Onboarding (welcome flow on first launch, persisted via localStorage).
+  const ONBOARDING_KEY = "vmeste:onboarding-done";
+  const onboardingSteps = [
+    {
+      kicker:"ДОБРО ПОЖАЛОВАТЬ",
+      title:"Вместе — пространство для двоих",
+      description:"Короткие идеи, упражнения и понятные маршруты поддержки, чтобы беречь отношения и говорить о важном спокойно.",
+      symbol:"♡",
+      theme:"onboarding-theme-welcome",
+      exampleLabel:"3 ПРОСТЫХ РАЗДЕЛА",
+      exampleText:"Главное · Практики · Помощь"
+    },
+    {
+      kicker:"РАЗДЕЛ 1 ИЗ 3",
+      title:"Главное",
+      description:"Ежедневные предложения и совместные задания на сегодня — всё, что можно сделать вдвоём прямо сейчас.",
+      symbol:"☼",
+      theme:"onboarding-theme-home",
+      exampleLabel:"ПРИМЕР НА СЕГОДНЯ",
+      exampleText:"Прогулка 30 минут + вопрос дня для обсуждения"
+    },
+    {
+      kicker:"РАЗДЕЛ 2 ИЗ 3",
+      title:"Практики",
+      description:"Упражнения, темы для разговора, карточки, мини-тесты и отдельная программа «21 день вместе».",
+      symbol:"✳",
+      theme:"onboarding-theme-practices",
+      exampleLabel:"ПРИМЕР ТЕМЫ",
+      exampleText:"«Как нам удобнее распределять повседневные дела?»"
+    },
+    {
+      kicker:"РАЗДЕЛ 3 ИЗ 3",
+      title:"Помощь",
+      description:"Понятные разборы сложных ситуаций, проверенные материалы и отдельный блок экстренной поддержки «Дом небезопасен».",
+      symbol:"♥",
+      theme:"onboarding-theme-help",
+      exampleLabel:"МАРШРУТ ПОМОЩИ",
+      exampleText:"Ситуация → шаги → материалы → специалист"
+    }
+  ];
+  let onboardingIndex=0;
+  const onboardingDialog=$("#onboarding-dialog");
+
+  function renderOnboarding(){
+    const step=onboardingSteps[onboardingIndex];
+    const dots=$("#onboarding-dots");
+    dots.replaceChildren();
+    onboardingSteps.forEach((_,idx)=>{
+      const dot=document.createElement("span");
+      dot.className="onboarding-dot"+(idx===onboardingIndex?" active":"");
+      dots.append(dot);
+    });
+    const visual=$("#onboarding-visual");
+    visual.textContent=step.symbol;
+    visual.className="onboarding-visual "+step.theme;
+    $("#onboarding-kicker").textContent=step.kicker;
+    $("#onboarding-title").textContent=step.title;
+    $("#onboarding-description").textContent=step.description;
+    const example=$("#onboarding-example");
+    example.replaceChildren();
+    const exLabel=document.createElement("small");
+    exLabel.textContent=step.exampleLabel;
+    const exText=document.createElement("b");
+    exText.textContent=step.exampleText;
+    example.append(exLabel,exText);
+    const prevBtn=$("#onboarding-prev");
+    prevBtn.disabled=onboardingIndex===0;
+    prevBtn.style.visibility=onboardingIndex===0?"hidden":"visible";
+    const nextBtn=$("#onboarding-next");
+    nextBtn.innerHTML=onboardingIndex===onboardingSteps.length-1
+      ?"Начать <span class=\"i tiny\">check</span>"
+      :"Далее <span class=\"i tiny\">arrow_forward</span>";
+  }
+  function completeOnboarding(){
+    try{localStorage.setItem(ONBOARDING_KEY,"1");}catch(error){}
+    if(onboardingDialog?.open) onboardingDialog.close();
+  }
+  function openOnboarding(startAt=0){
+    onboardingIndex=startAt;
+    renderOnboarding();
+    if(onboardingDialog && typeof onboardingDialog.showModal==="function") onboardingDialog.showModal();
+  }
+  $("#onboarding-prev")?.addEventListener("click",()=>{
+    if(onboardingIndex>0){onboardingIndex--;renderOnboarding();}
+  });
+  $("#onboarding-next")?.addEventListener("click",()=>{
+    if(onboardingIndex<onboardingSteps.length-1){onboardingIndex++;renderOnboarding();}
+    else completeOnboarding();
+  });
+  $("#onboarding-skip")?.addEventListener("click",completeOnboarding);
+  $("#onboarding-replay")?.addEventListener("click",()=>openOnboarding(0));
+  onboardingDialog?.addEventListener("cancel",()=>{
+    try{localStorage.setItem(ONBOARDING_KEY,"1");}catch(error){}
+  });
+
   // Search prototype: local keyword matching with a small Russian synonym dictionary.
-  // It does not call an AI model or send the query to a server.
   const searchFab = $("#search-fab");
   const searchDialog = $("#search-dialog");
   const searchInput = $("#smart-search-input");
@@ -224,20 +293,19 @@
     {title:"Как нам удобнее договариваться?",type:"Мини-тест",description:"Небольшой тест, который поможет начать разговор о совместных решениях.",keywords:"договориться договариваться общение разговор спор планы решения вместе",icon:"quiz",action:{view:"practices",quiz:true}},
     {title:"Карточки и вопросы",type:"Колода",description:"Открывайте короткие карточки по одной и сохраняйте понравившиеся.",keywords:"карточки карточка колода вопрос вопросы идея для двоих разговор случайная карточка",icon:"style",action:{view:"practices",dialog:"card-deck-dialog"}},
     {title:"Короткие материалы",type:"Материалы",description:"Подборка коротких образовательных материалов и связанных практик.",keywords:"материал статья чтение узнать разобраться объяснение информация советы",icon:"menu_book",action:{view:"practices",dialog:"material-dialog"}},
-    {title:"Быт и обязанности",type:"Тема для диалога",description:"Обсудить домашние дела, нагрузку и распределение ответственности.",keywords:"быт домашние дела дом уборка готовка посуда обязанности нагрузка усталость распределение справедливость",icon:"home",action:{view:"practices",topic:"Быт и обязанности"}},
-    {title:"Деньги и бюджет",type:"Тема для диалога",description:"Поговорить об общих расходах, личных деньгах и семейном бюджете.",keywords:"деньги денег денежный финансы финансовые бюджет расходы траты долги доходы покупки жилье жильё выплаты",icon:"payments",action:{view:"practices",topic:"Деньги и бюджет"}},
-    {title:"Личные границы",type:"Тема для диалога",description:"Обсудить личное пространство, время для себя и взаимное уважение.",keywords:"границы личное пространство свобода отдельное время для себя давление контроль уважение",icon:"person_raised_hand",action:{view:"practices",topic:"Личные границы"}},
-    {title:"Родственники",type:"Тема для диалога",description:"Найти общий подход к общению с родителями и другими близкими.",keywords:"родственники родствен родные мама папа родители свекровь теща тёща визиты границы",icon:"family_restroom",action:{view:"practices",topic:"Родственники"}},
-    {title:"Общение и разногласия",type:"Тема для диалога",description:"Подготовиться к сложному разговору и обсудить повторяющиеся конфликты.",keywords:"общение коммуникация ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида разговор",icon:"forum",action:{view:"practices",topic:"Общение и разногласия"}},
-    {title:"Совместные планы",type:"Тема для диалога",description:"Обсудить общие цели, ожидания и то, чего хочется в будущем.",keywords:"планы будущее цели мечты отпуск отдых поездка вместе семья",icon:"event",action:{view:"practices",topic:"Совместные планы"}},
+    {title:"Быт и обязанности",type:"Тема для разговора",description:"Обсудить домашние дела, нагрузку и распределение ответственности.",keywords:"быт домашние дела дом уборка готовка посуда обязанности нагрузка усталость распределение справедливость",icon:"home",action:{view:"practices",topic:"Быт и обязанности"}},
+    {title:"Деньги и бюджет",type:"Тема для разговора",description:"Поговорить об общих расходах, личных деньгах и семейном бюджете.",keywords:"деньги денег денежный финансы финансовые бюджет расходы траты долги доходы покупки жилье жильё выплаты",icon:"payments",action:{view:"practices",topic:"Деньги и бюджет"}},
+    {title:"Личные границы",type:"Тема для разговора",description:"Обсудить личное пространство, время для себя и взаимное уважение.",keywords:"границы личное пространство свобода отдельное время для себя давление контроль уважение",icon:"person_raised_hand",action:{view:"practices",topic:"Личные границы"}},
+    {title:"Родственники",type:"Тема для разговора",description:"Найти общий подход к общению с родителями и другими близкими.",keywords:"родственники родствен родные мама папа родители свекровь теща тёща визиты границы",icon:"family_restroom",action:{view:"practices",topic:"Родственники"}},
+    {title:"Общение и разногласия",type:"Тема для разговора",description:"Подготовиться к сложному разговору и обсудить повторяющиеся конфликты.",keywords:"общение коммуникация ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида разговор",icon:"forum",action:{view:"practices",topic:"Общение и разногласия"}},
+    {title:"Совместные планы",type:"Тема для разговора",description:"Обсудить общие цели, ожидания и то, чего хочется в будущем.",keywords:"планы будущее цели мечты отпуск отдых поездка вместе семья",icon:"event",action:{view:"practices",topic:"Совместные планы"}},
     {title:"Не удаётся распределить бытовую нагрузку",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"быт дом дела обязанности уборка готовка посуда нагрузка усталость ссоры",icon:"menu_book",action:{view:"help",issue:"Не удаётся распределить бытовую нагрузку"}},
     {title:"Финансы, жильё и льготы",type:"Помощь",description:"Материалы и маршрут к специалисту по социальной работе в Санкт-Петербурге.",keywords:"деньги денег финансы бюджет расходы траты жилье жильё выплаты льготы пособия долги доходы помощь поддержка",icon:"support",action:{view:"help",issue:"Финансы, жильё и льготы"}},
     {title:"Конфликты и непонимание",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида общение разговор",icon:"favorite",action:{view:"help",issue:"Конфликты и непонимание"}},
     {title:"Отношения с родственниками и личные границы",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"родственники родители родствен мама папа свекровь теща тёща границы давление",icon:"family_restroom",action:{view:"help",issue:"Отношения с родственниками и личные границы"}},
     {title:"Семье нужна социальная поддержка",type:"Помощь",description:"Материалы и маршрут к специалисту по социальной работе в Санкт-Петербурге.",keywords:"ребенок ребёнок рождения малыш декрет родительство усталость нагрузка уход обязанности помощь социальная поддержка",icon:"child_care",action:{view:"help",issue:"Семье нужна социальная поддержка"}},
-    {title:"Психологическая поддержка",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"психолог тревога тревожно беспокойство стресс эмоционально тяжело одиночество специалист консультация",icon:"psychology",action:{view:"help",issue:"Тревога и эмоционально тяжело"}},
-    {title:"Социальная поддержка семьи",type:"Помощь",description:"Помощь с выбором социального маршрута и специалиста по социальной работе.",keywords:"социальная служба нко центр помощь поддержка специалист документы выплаты льготы семья",icon:"support_agent",action:{view:"help",issue:"Семье нужна социальная поддержка"}},
-    {title:"Небезопасная ситуация дома",type:"Кризисная поддержка",description:"Индивидуальный маршрут к кризисной помощи в Санкт-Петербурге.",keywords:"срочно опасность опасно страшно боюсь насилие угрозы угроза бьют кризис безопасность экстренная помощь 112 телефон доверия",icon:"emergency",action:{view:"help",issue:"Небезопасная ситуация дома"}}
+    {title:"Тревога и эмоционально тяжело",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"психолог тревога тревожно беспокойство стресс эмоционально тяжело одиночество специалист консультация",icon:"psychology",action:{view:"help",issue:"Тревога и эмоционально тяжело"}},
+    {title:"Дом небезопасен",type:"Экстренная поддержка",description:"Контакты 112, линии поддержки и кризисный маршрут в Санкт-Петербурге.",keywords:"срочно опасность опасно страшно боюсь насилие угрозы угроза бьют кризис безопасность экстренная помощь 112 телефон доверия",icon:"shield",action:{view:"help",issue:"Небезопасная ситуация дома"}}
   ];
 
   const searchSynonymGroups = [
@@ -350,15 +418,8 @@
   function openSearchResource(resource){
     const action=resource.action || {};
     if(action.view) showView(action.view);
-    if(action.topic){
-      const topicButton=$$("[data-topic]").find(button=>button.dataset.topic===action.topic);
-      topicButton?.click();
-    }
-    if(action.issue){
-      const issueButton=$$(".issue-row").find(button=>button.dataset.issue===action.issue);
-      issueButton?.click();
-
-    }
+    if(action.topic) openTopicPrompt(action.topic);
+    if(action.issue) renderHelpArticles(action.issue);
     if(action.dialog) openDialog(action.dialog);
     if(action.quiz) startQuiz();
   }
@@ -386,13 +447,23 @@
     searchFab.focus();
   });
 
-  // Daily tasks use local demo state only.
+  // Daily tasks + discussion question unified inside "Задания на сегодня".
   const taskChecks=$$(".today-check");
+  let dailyQuestionAnswered=false;
   function updateToday(){
-    const count=taskChecks.filter(input=>input.checked).length;
-    $("#today-count").textContent=count+"/3";
-    $("#today-ring").style.setProperty("--progress",(count/3*360)+"deg");
-    if(count===3) toast("Все три дела отмечены — отличный маленький шаг!");
+    const total=taskChecks.length+1;
+    const count=taskChecks.filter(input=>input.checked).length+(dailyQuestionAnswered?1:0);
+    $("#today-count").textContent=count+"/"+total;
+    $("#today-ring").style.setProperty("--progress",(count/total*360)+"deg");
+    const qRow=$("#today-question-row");
+    const qBadge=$("#today-question-badge");
+    const qBtn=$("#today-question-btn");
+    if(qRow) qRow.classList.toggle("is-answered",dailyQuestionAnswered);
+    if(qBadge) qBadge.textContent=dailyQuestionAnswered?"Вопрос дня · отвечено":"Вопрос дня";
+    if(qBtn) qBtn.innerHTML=dailyQuestionAnswered
+      ?"Вернуться к вопросу <span class=\"i tiny\">arrow_forward</span>"
+      :"Ответить на вопрос <span class=\"i tiny\">arrow_forward</span>";
+    if(count===total) toast("Все задания на сегодня выполнены — отличный шаг!");
   }
   taskChecks.forEach(input=>input.addEventListener("change",updateToday));
 
@@ -515,6 +586,8 @@
     $("#answer-step-dot-2").classList.remove("active");
   }
   function showDailyAnswers(includePartner){
+    dailyQuestionAnswered=true;
+    updateToday();
     $("#answer-my-step").hidden=true;
     $("#answer-partner-step").hidden=true;
     $("#answer-complete-step").hidden=false;
@@ -627,10 +700,11 @@
   }
   $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>openTopicPrompt(button.dataset.topic)));
 
-  // Help assistant: issue -> self-help options and materials -> matched specialist in Saint Petersburg.
+  // Help assistant: issue description -> practical steps -> informational articles -> specialist support.
   const helpRoutes={
     "Финансы, жильё и льготы":{
       category:"СОЦИАЛЬНАЯ ПОДДЕРЖКА",
+      description:"Если семье нужна ясность с выплатами, льготами, документами или жилищными вопросами, разберитесь по шагам и при необходимости обратитесь к специалисту.",
       specialist:"Специалист по социальной работе",
       icon:"volunteer_activism",
       specialistDescription:"Помогает разобраться в мерах социальной поддержки, выплатах, жилищных вопросах, документах и доступных организациях.",
@@ -647,6 +721,7 @@
     },
     "Семье нужна социальная поддержка":{
       category:"СОЦИАЛЬНАЯ ПОДДЕРЖКА СЕМЬИ",
+      description:"Если семье с детьми или молодой паре нужна внешняя опора, здесь собраны первые шаги, полезные материалы и маршрут к профильному специалисту.",
       specialist:"Специалист по социальной работе",
       icon:"family_restroom",
       specialistDescription:"Помогает оценить жизненную ситуацию семьи, сориентироваться в социальных услугах, сопровождении и доступных организациях Санкт-Петербурга.",
@@ -662,6 +737,7 @@
     },
     "Не удаётся распределить бытовую нагрузку":{
       category:"ОТНОШЕНИЯ И ПОВСЕДНЕВНАЯ ЖИЗНЬ",
+      description:"Повторяющиеся споры о домашних делах часто связаны с усталостью и невысказанными ожиданиями. Начните с короткого плана ниже.",
       specialist:"Психолог",
       icon:"psychology",
       specialistDescription:"Помогает паре разобраться в повторяющемся напряжении, ожиданиях и способах обсуждать распределение повседневных обязанностей.",
@@ -677,6 +753,7 @@
     },
     "Конфликты и непонимание":{
       category:"ПСИХОЛОГИЧЕСКАЯ ПОДДЕРЖКА",
+      description:"Когда ссоры повторяются и разговор заходит в тупик, важно сначала снизить напряжение и выбрать удобный следующий шаг.",
       specialist:"Психолог",
       icon:"psychology",
       specialistDescription:"Помогает разобраться в повторяющихся конфликтах, эмоциональных реакциях и трудностях общения. Формат консультации и возможность индивидуальной встречи будут указаны в карточке центра.",
@@ -693,6 +770,7 @@
     },
     "Тревога и эмоционально тяжело":{
       category:"ПСИХОЛОГИЧЕСКАЯ ПОДДЕРЖКА",
+      description:"Если накопились усталость, тревога или ощущение одиночества, можно двигаться маленькими шагами — самостоятельно или вместе со специалистом.",
       specialist:"Психолог",
       icon:"psychology",
       specialistDescription:"Помогает обсудить эмоциональное состояние, тревогу, переживания и то, как они влияют на повседневную жизнь и отношения.",
@@ -708,6 +786,7 @@
     },
     "Отношения с родственниками и личные границы":{
       category:"ПСИХОЛОГИЧЕСКАЯ ПОДДЕРЖКА",
+      description:"Давление близких или разные представления о границах могут создавать напряжение внутри пары. Ниже — ориентиры, с чего начать.",
       specialist:"Психолог",
       icon:"psychology",
       specialistDescription:"Помогает разобраться с эмоционально сложными отношениями, личными границами и подготовить безопасный способ обсуждения ситуации.",
@@ -723,6 +802,7 @@
     },
     "Небезопасная ситуация дома":{
       category:"КРИЗИСНАЯ ПОДДЕРЖКА",
+      description:"Если дома есть угрозы, насилие или страх за себя, главный приоритет — ваша безопасность. При прямой угрозе звоните 112 или на круглосуточную линию 8 800 7000 600.",
       specialist:"Специалист кризисного центра",
       icon:"health_and_safety",
       specialistDescription:"Помогает сориентироваться в доступных вариантах безопасной поддержки и определить дальнейшие действия. Этот маршрут предназначен для индивидуального обращения.",
@@ -738,19 +818,19 @@
       safety:true
     }
   };
-  let selectedHelpIssue="";
   const helpRelatedPractices={
-    "Не удаётся распределить бытовую нагрузку":[{title:"Обсудить распределение дел",type:"Диалог",topic:"Быт и обязанности"},{id:"exercise-listening"}],
+    "Не удаётся распределить бытовую нагрузку":[{title:"Обсудить распределение дел",type:"Тема для разговора",topic:"Быт и обязанности"},{id:"exercise-listening"}],
     "Конфликты и непонимание":[{id:"exercise-listening"},{id:"card-deck"}],
     "Тревога и эмоционально тяжело":[{id:"habit-rituals"},{id:"daily-question"}],
-    "Отношения с родственниками и личные границы":[{title:"Поговорить о личных границах",type:"Диалог",topic:"Личные границы"},{id:"card-deck"}]
+    "Отношения с родственниками и личные границы":[{title:"Поговорить о личных границах",type:"Тема для разговора",topic:"Личные границы"},{id:"card-deck"}]
   };
   function renderHelpArticles(issue){
     const route=helpRoutes[issue];
     if(!route) return;
-    selectedHelpIssue=issue;
     $("#help-issue-title").textContent=issue;
     $("#help-route-category").textContent=route.category;
+    const descriptionEl=$("#help-issue-description");
+    if(descriptionEl) descriptionEl.textContent=route.description || "";
     const solutions=$("#help-solutions");
     solutions.replaceChildren();
     route.solutions.forEach((solution,index)=>{
@@ -813,12 +893,13 @@
     $("#help-partner-status").textContent=route.safety
       ?"Приоритет — безопасность. Совместные практики для этой ситуации не предлагаются."
       :"Организация-партнёр в Санкт-Петербурге уточняется для пилота.";
+    $("#help-detail").classList.toggle("is-safety",Boolean(route.safety));
     $("#help-start").hidden=true;
     $("#help-detail").hidden=false;
     $("#help-detail").scrollIntoView({behavior:"smooth",block:"start"});
     $("#help-back").focus();
   }
-  $$(".issue-row[data-issue]").forEach(button=>button.addEventListener("click",()=>renderHelpArticles(button.dataset.issue)));
+  $$("[data-issue]").forEach(button=>button.addEventListener("click",()=>renderHelpArticles(button.dataset.issue)));
   $("#help-back").addEventListener("click",()=>{
     $("#help-detail").hidden=true;
     $("#help-start").hidden=false;
@@ -826,4 +907,12 @@
   });
 
   showView("home");
+  updateToday();
+
+  // Auto-open onboarding on first visit.
+  try{
+    if(!localStorage.getItem(ONBOARDING_KEY)){
+      openOnboarding(0);
+    }
+  }catch(error){}
 })();
