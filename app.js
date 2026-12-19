@@ -233,6 +233,7 @@
       description:"Короткие идеи, практики и поддержка, чтобы беречь тепло и спокойно говорить о важном.",
       ico:"#ico-care",
       theme:"onboarding-theme-welcome",
+      note:"Весь функционал приложения бесплатный и реализован партнёрами проекта.",
       exampleLabel:"ТРИ РАЗДЕЛА",
       exampleText:"Главное · Практики · Помощь"
     },
@@ -282,6 +283,16 @@
     $("#onboarding-kicker").textContent=step.kicker;
     $("#onboarding-title").textContent=step.title;
     $("#onboarding-description").textContent=step.description;
+    const noteEl=$("#onboarding-note");
+    if(noteEl){
+      if(step.note){
+        noteEl.textContent=step.note;
+        noteEl.hidden=false;
+      }else{
+        noteEl.textContent="";
+        noteEl.hidden=true;
+      }
+    }
     const example=$("#onboarding-example");
     example.replaceChildren();
     const exLabel=document.createElement("small");
