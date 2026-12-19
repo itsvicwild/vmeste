@@ -1723,3 +1723,267 @@ body{
 @media(max-width:390px){
   .practice-grid{grid-template-columns:1fr}
 }
+
+
+/* ===== Polish v3: cohesive cute SVG icons, interactive widgets & micro-interactions ===== */
+.svg-sprite{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.cute-icon{display:block;flex:none}
+
+/* Story icons */
+.story-icon-wrap{
+  position:absolute;
+  right:10px;
+  top:10px;
+  width:68px;
+  height:68px;
+  border-radius:24px;
+  background:rgba(255,255,255,.26);
+  display:grid;
+  place-items:center;
+  z-index:1;
+}
+.story-svg{width:54px;height:54px;filter:drop-shadow(0 5px 8px rgba(45,25,68,.14))}
+.story-card{
+  transition:transform .2s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s ease;
+}
+.story-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 24px rgba(48,30,76,.16);
+}
+.story-modal-svg{width:104px;height:104px}
+.story-cta{margin-top:16px}
+
+/* Task icons & celebration */
+.task-svg{width:26px;height:26px}
+.task-icon{width:40px;height:40px;border-radius:14px 14px 14px 5px}
+.question-icon{background:#EDE3FA}
+.today-celebration{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0 0 12px;
+  padding:10px 13px;
+  border-radius:16px;
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.28);
+  color:#fff;
+  font-size:12px;
+  line-height:1.35;
+  animation:viewIn .25s ease;
+}
+.today-celebration span{font-size:17px;color:#FFD3E2}
+
+/* Hero 21 days cute SVG */
+.hero-svg-icon{
+  position:absolute;
+  right:26px;
+  top:46px;
+  width:112px;
+  height:112px;
+  z-index:2;
+  filter:drop-shadow(0 10px 16px rgba(42,20,72,.22));
+  transform:rotate(-6deg);
+}
+
+/* Practice card cute SVGs */
+.card-svg{
+  width:78px;
+  height:78px;
+  z-index:1;
+  filter:drop-shadow(0 7px 10px rgba(48,28,70,.12));
+  transition:transform .22s cubic-bezier(.2,.9,.3,1.25);
+}
+.content-card:hover .card-svg{transform:scale(1.06) rotate(-3deg)}
+.content-card{
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.content-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 22px rgba(48,30,72,.1);
+}
+.topic-card-count{
+  font-weight:800;
+  color:#6A4F91;
+}
+.topic-card-count.is-complete{color:#1D6344}
+
+/* Help cute SVGs */
+.issue-svg{width:30px;height:30px}
+.issue-grid .issue-icon{width:46px;height:46px;border-radius:16px 16px 16px 5px}
+.safety-svg{width:32px;height:32px}
+.safety-block-icon{background:#FFF5F6;border:1.5px solid #EAB4BE}
+
+/* Onboarding cute SVG */
+.onboarding-svg{width:70px;height:70px;filter:drop-shadow(0 6px 10px rgba(48,28,70,.12))}
+
+/* Interactive 21-day grid */
+.program-day-grid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:6px;
+  margin:14px 0 12px;
+}
+.program-day-cell{
+  aspect-ratio:1;
+  border:1.5px solid #DFD4EB;
+  border-radius:11px;
+  background:#FFFFFF;
+  color:#4B3960;
+  font-size:12px;
+  font-weight:750;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:transform .14s ease,background .14s ease,border-color .14s ease;
+}
+.program-day-cell:hover{border-color:#8F6FC2}
+.program-day-cell.is-done{
+  background:#553580;
+  border-color:#553580;
+  color:#fff;
+}
+.program-day-cell.is-selected{
+  box-shadow:0 0 0 3px rgba(103,80,164,.26);
+  transform:scale(1.06);
+}
+.program-step-card{
+  padding:13px 14px;
+  border-radius:16px;
+  background:#F5EFFA;
+  border:1px solid #E2D5F0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.program-step-card small{
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.07em;
+  color:#6A4896;
+}
+.program-step-card b{font-size:15px;color:var(--ink)}
+.program-step-card p{margin:0;font-size:13px;line-height:1.4;color:var(--ink-soft)}
+
+/* Exercise timer */
+.button-ghost{background:transparent;color:#513276;padding:0 10px}
+.button-ghost:hover{background:#F2EBF8}
+.timer-widget{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:12px 0 4px;
+  padding:12px 14px;
+  border-radius:16px;
+  background:#F4EEF9;
+  border:1px solid #E1D4EE;
+}
+.timer-display{
+  font-size:24px;
+  font-weight:850;
+  letter-spacing:-.5px;
+  font-variant-numeric:tabular-nums;
+  color:#3E2263;
+}
+.timer-controls{display:flex;align-items:center;gap:6px}
+
+/* Topic dialog & card deck controls */
+.topic-dialog-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 14px;
+}
+.topic-dialog-svg-wrap{
+  width:56px;
+  height:56px;
+  flex:none;
+  border-radius:18px 18px 18px 6px;
+  background:#F1E9FA;
+  display:grid;
+  place-items:center;
+}
+.topic-dialog-svg{width:42px;height:42px}
+.topic-dialog-head h2{margin:0 0 2px;font-size:20px}
+.topic-dialog-progress{font-size:12px;font-weight:700;color:#625075}
+.topic-prompt-card{min-height:220px;justify-content:space-between;gap:14px;text-align:left;align-items:flex-start}
+.topic-prompt-card h3{font-size:20px;line-height:1.25;margin:0;color:#2A1740}
+.topic-prompt-card p{max-width:none;font-size:13px;line-height:1.45;color:#5D4E70}
+.topic-prompt-card.is-discussed{
+  background:linear-gradient(145deg,#E7F5ED,#F1EDF9);
+  border:1.5px solid #B6E0C7;
+}
+.topic-discussed-pill{
+  padding:2px 8px;
+  border-radius:999px;
+  background:#1F6646;
+  color:#fff;
+  font-size:10px;
+  font-weight:800;
+}
+.topic-tool-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  margin-top:9px;
+}
+.topic-tool-row.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+.topic-tool-btn{
+  min-height:38px;
+  padding:0 8px;
+  border:1px solid #DFD4EA;
+  border-radius:12px;
+  background:#F7F2FA;
+  color:#4A316B;
+  font-size:11px;
+  font-weight:750;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+.topic-tool-btn:hover{background:#EDE4F6}
+.topic-tool-btn.is-active{
+  background:#D6EEE0;
+  border-color:#9ED5B7;
+  color:#1B5A3D;
+}
+.deck-svg{width:64px;height:64px}
+.modal-lead{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
+.material-list{display:grid;gap:8px;margin-bottom:14px}
+
+/* Collection remove button */
+.collection-item-row{display:flex;align-items:center;gap:7px}
+.collection-item-row .collection-item{flex:1;min-width:0}
+.collection-remove{
+  width:38px;
+  height:38px;
+  flex:none;
+  border:1px solid #E6DBEE;
+  border-radius:12px;
+  background:#F8F4FC;
+  color:#6D5A82;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+.collection-remove:hover{background:#FCE8EE;color:#992D4A;border-color:#EBC3CF}
+
+/* Checkable Help steps */
+.help-solution-check{
+  cursor:pointer;
+  align-items:flex-start;
+  justify-content:space-between;
+  position:relative;
+}
+.help-solution-check input{position:absolute;opacity:0;pointer-events:none}
+.help-solution-check>div{flex:1;min-width:0}
+.help-solution-check.is-checked b{text-decoration:line-through;opacity:.62}
+.help-solution-check.is-checked p{opacity:.65}
+.help-solution-check.is-checked .task-check{background:var(--primary);border-color:var(--primary)}
+.help-solution-check.is-checked .task-check .i{opacity:1}
+.help-solution-check .task-check .i{opacity:0;font-size:16px}

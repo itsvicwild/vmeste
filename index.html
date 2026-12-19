@@ -11,24 +11,205 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
-<link rel="stylesheet" href="styles.css?v=rework-tz-v2-20261219">
-<script src="app.js?v=rework-tz-v2-20261219" defer></script>
+<link rel="stylesheet" href="styles.css?v=polished-v3-20261219">
+<script src="app.js?v=polished-v3-20261219" defer></script>
 </head>
 <body>
+
+<!-- Cohesive soft custom SVG icon sprite (matching the cozy coffee-mug aesthetic) -->
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <!-- Coffee mug with heart steam (habits) -->
+    <symbol id="ico-coffee" viewBox="0 0 64 64">
+      <path d="M24 18c0-4 4-4 4-8M34 17c0-4 4-4 4-8" fill="none" stroke="#9B5A42" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+      <path d="M32 10c-1.8-2.2-5-.6-3.8 2 0.7 1.4 3.8 3.6 3.8 3.6s3.1-2.2 3.8-3.6c1.2-2.6-2-4.2-3.8-2Z" fill="#E87A90"/>
+      <path d="M16 25h26v18a11 11 0 0 1-11 11h-4a11 11 0 0 1-11-11V25Z" fill="#FFFDF9" stroke="#7A422D" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M42 29h4.5a5.5 5.5 0 0 1 0 11H42" fill="none" stroke="#7A422D" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="29" cy="25" rx="13" ry="3.2" fill="#D4957A" stroke="#7A422D" stroke-width="2.2"/>
+      <path d="M29 37.5c-2.2-2.8-6.4-.8-5.1 2.4.7 1.8 5.1 4.6 5.1 4.6s4.4-2.8 5.1-4.6c1.3-3.2-2.9-5.2-5.1-2.4Z" fill="#F08A9E"/>
+      <path d="M14 55h30" stroke="#7A422D" stroke-width="2.8" stroke-linecap="round" opacity=".35"/>
+    </symbol>
+
+    <!-- Twin listening bubbles with heart (exercises) -->
+    <symbol id="ico-listen" viewBox="0 0 64 64">
+      <rect x="9" y="14" width="32" height="24" rx="11" fill="#FFFDFB" stroke="#4D327A" stroke-width="2.6"/>
+      <path d="M18 38l-5 7 11-7" fill="#FFFDFB" stroke="#4D327A" stroke-width="2.6" stroke-linejoin="round"/>
+      <rect x="24" y="25" width="31" height="24" rx="11" fill="#EADFFF" stroke="#4D327A" stroke-width="2.6"/>
+      <path d="M46 49l5 6-11-6" fill="#EADFFF" stroke="#4D327A" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M39.5 34.5c-2-2.5-5.6-.7-4.5 2.1.6 1.5 4.5 4 4.5 4s3.9-2.5 4.5-4c1.1-2.8-2.5-4.6-4.5-2.1Z" fill="#D96B8F"/>
+      <circle cx="20" cy="26" r="2.2" fill="#7D5FB0"/>
+      <circle cx="27" cy="26" r="2.2" fill="#7D5FB0" opacity=".6"/>
+    </symbol>
+
+    <!-- Playful quiz badge -->
+    <symbol id="ico-quiz" viewBox="0 0 64 64">
+      <rect x="12" y="10" width="40" height="44" rx="12" fill="#FFFDFB" stroke="#226348" stroke-width="2.6"/>
+      <circle cx="23" cy="23" r="4" fill="#9FD8BC" stroke="#226348" stroke-width="2"/>
+      <path d="M31 23h13" stroke="#226348" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="23" cy="34" r="4" fill="#D4F2E3" stroke="#226348" stroke-width="2"/>
+      <path d="M21.2 34l1.4 1.5 2.8-3" fill="none" stroke="#226348" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M31 34h12" stroke="#226348" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="23" cy="45" r="4" fill="#9FD8BC" stroke="#226348" stroke-width="2"/>
+      <path d="M31 45h9" stroke="#226348" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M47 10l2 4 4 2-4 2-2 4-2-4-4-2 4-2 2-4Z" fill="#F6C85F" stroke="#226348" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- Warm support hands / heart -->
+    <symbol id="ico-support" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="22" fill="#FFF6F9" stroke="#853558" stroke-width="2.4" opacity=".9"/>
+      <path d="M32 25c-4-5-12-1.4-9.8 4.4 1.4 3.5 9.8 9.2 9.8 9.2s8.4-5.7 9.8-9.2C44 23.6 36 20 32 25Z" fill="#F293B3" stroke="#853558" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M18 42c4 4 9 6 14 6s10-2 14-6" fill="none" stroke="#853558" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M47 16l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5 1.5-3Z" fill="#FFD166"/>
+    </symbol>
+
+    <!-- Fanned conversation cards -->
+    <symbol id="ico-cards" viewBox="0 0 64 64">
+      <g transform="rotate(-12 28 34)">
+        <rect x="13" y="13" width="26" height="36" rx="7" fill="#EADDFC" stroke="#5B337A" stroke-width="2.4"/>
+      </g>
+      <g transform="rotate(8 36 33)">
+        <rect x="24" y="14" width="27" height="37" rx="7" fill="#FFFDFC" stroke="#5B337A" stroke-width="2.6"/>
+        <path d="M37.5 29c-2.6-3.2-7.2-.9-5.8 2.8.8 2 5.8 5.2 5.8 5.2s5-3.2 5.8-5.2c1.4-3.7-3.2-6-5.8-2.8Z" fill="#F08EAE"/>
+        <path d="M31 43h13" stroke="#A68BC2" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </symbol>
+
+    <!-- Cozy open book (materials) -->
+    <symbol id="ico-book" viewBox="0 0 64 64">
+      <path d="M11 19c0-3 2.5-5 6-5 5.5 0 11.5 2.2 15 5 3.5-2.8 9.5-5 15-5 3.5 0 6 2 6 5v26c0 2.5-2 4.5-5 4.5-5 0-11.5 1.8-16 4.5-4.5-2.7-11-4.5-16-4.5-3 0-5-2-5-4.5V19Z" fill="#FFFDFB" stroke="#245C56" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M32 19v35" stroke="#245C56" stroke-width="2.4"/>
+      <path d="M17 25h9M17 32h9M38 25h9M38 32h9" stroke="#7EB8AE" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M40 14v13l3.5-2.5L47 27V14" fill="#F29CB4" stroke="#245C56" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- Cute home (chores / быт) -->
+    <symbol id="ico-home" viewBox="0 0 64 64">
+      <path d="M16 30v20a5 5 0 0 0 5 5h22a5 5 0 0 0 5-5V30" fill="#FFFDFB" stroke="#4D327A" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M10 32L32 13l22 19" fill="none" stroke="#4D327A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 31L32 14.5 51 31" fill="#DCC9F6" opacity=".55"/>
+      <rect x="26" y="37" width="12" height="18" rx="5" fill="#F8D9E6" stroke="#4D327A" stroke-width="2.2"/>
+      <circle cx="34.5" cy="46.5" r="1.4" fill="#4D327A"/>
+      <circle cx="32" cy="27" r="3.4" fill="#FFE2A8" stroke="#4D327A" stroke-width="2"/>
+    </symbol>
+
+    <!-- Cute wallet / coin (money) -->
+    <symbol id="ico-money" viewBox="0 0 64 64">
+      <rect x="10" y="20" width="44" height="31" rx="9" fill="#FFFDFB" stroke="#7E4226" stroke-width="2.6"/>
+      <path d="M10 27a7 7 0 0 1 7-7h29a8 8 0 0 1 8 8v3H10v-4Z" fill="#FAD2B8" stroke="#7E4226" stroke-width="2.2"/>
+      <rect x="38" y="32" width="18" height="11" rx="5.5" fill="#F7C2A0" stroke="#7E4226" stroke-width="2.3"/>
+      <circle cx="43.5" cy="37.5" r="2.2" fill="#7E4226"/>
+      <circle cx="24" cy="17" r="8" fill="#FFE08A" stroke="#7E4226" stroke-width="2.3"/>
+      <text x="24" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#7E4226" font-family="Arial,sans-serif">₽</text>
+    </symbol>
+
+    <!-- Soft sun over arch (boundaries) -->
+    <symbol id="ico-boundaries" viewBox="0 0 64 64">
+      <circle cx="32" cy="30" r="12" fill="#FFE49E" stroke="#225E44" stroke-width="2.4"/>
+      <path d="M32 10v5M14 20l4 3M50 20l-4 3" stroke="#225E44" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M10 47c5-12 13-17 22-17s17 5 22 17" fill="#D5EFE1" stroke="#225E44" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M10 47h44" stroke="#225E44" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M32 39c-1.8-2.2-5-.6-3.9 1.9.6 1.4 3.9 3.6 3.9 3.6s3.3-2.2 3.9-3.6c1.1-2.5-2.1-4.1-3.9-1.9Z" fill="#E884A3"/>
+    </symbol>
+
+    <!-- Cute family hearts -->
+    <symbol id="ico-family" viewBox="0 0 64 64">
+      <circle cx="22" cy="24" r="7" fill="#FFFDFB" stroke="#7E2E53" stroke-width="2.4"/>
+      <circle cx="42" cy="24" r="7" fill="#FFFDFB" stroke="#7E2E53" stroke-width="2.4"/>
+      <circle cx="32" cy="31" r="5.5" fill="#FFD3E2" stroke="#7E2E53" stroke-width="2.2"/>
+      <path d="M10 49c1.2-9 6-14 12-14 3.8 0 6.8 1.8 9 5M54 49c-1.2-9-6-14-12-14-3.8 0-6.8 1.8-9 5" fill="none" stroke="#7E2E53" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M22 51c1-6 4.8-10 10-10s9 4 10 10" fill="#FAD5E4" stroke="#7E2E53" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Cute overlapping dialogue clouds -->
+    <symbol id="ico-talk" viewBox="0 0 64 64">
+      <path d="M13 24a12 12 0 0 1 12-11h12a12 12 0 0 1 0 24H23l-9 6v-8.8A12 12 0 0 1 13 24Z" fill="#FFFDFB" stroke="#31427E" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M29 36a10 10 0 0 1 10-10h6a10 10 0 0 1 10 10c0 3-.9 5.6-2.8 7.5V52l-8.5-5H39a10 10 0 0 1-10-11Z" fill="#DCE4FA" stroke="#31427E" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="24" cy="25" r="2.2" fill="#5D74BD"/>
+      <circle cx="31" cy="25" r="2.2" fill="#5D74BD"/>
+      <circle cx="38" cy="25" r="2.2" fill="#5D74BD"/>
+      <path d="M38 36.5h9" stroke="#31427E" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Cute paper plane / plans -->
+    <symbol id="ico-plans" viewBox="0 0 64 64">
+      <path d="M12 31L52 14 40 50 29 36 12 31Z" fill="#FFFDFB" stroke="#6E521F" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M52 14L29 36" stroke="#6E521F" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M29 36l-1 11 8-7" fill="#F5DEAA" stroke="#6E521F" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M16 46c2 2 5 2 7 0M10 42c1 1 2.5 1 3.5 0" fill="none" stroke="#9C7530" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M17 16l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5 1.5-3Z" fill="#F09AA8"/>
+    </symbol>
+
+    <!-- Soft cloud with sparkle (emotions) -->
+    <symbol id="ico-emotions" viewBox="0 0 64 64">
+      <path d="M18 44h27a10 10 0 0 0 1-19.9A13 13 0 0 0 21 22a11 11 0 0 0-3 22Z" fill="#FFFDFB" stroke="#533780" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="26" cy="34" r="2.2" fill="#533780"/>
+      <circle cx="38" cy="34" r="2.2" fill="#533780"/>
+      <path d="M29 39c2 1.8 4 1.8 6 0" fill="none" stroke="#533780" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M47 13l1.6 3.4 3.4 1.6-3.4 1.6L47 23l-1.6-3.4L42 18l3.4-1.6L47 13Z" fill="#F6C85F"/>
+      <circle cx="17" cy="18" r="2.5" fill="#F29CB4"/>
+    </symbol>
+
+    <!-- Comforting safety shield -->
+    <symbol id="ico-shield" viewBox="0 0 64 64">
+      <path d="M32 9L13 17v14c0 12.5 8 21.5 19 25 11-3.5 19-12.5 19-25V17L32 9Z" fill="#FFFDFD" stroke="#A12437" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M32 15L18 21v10c0 9.4 5.8 16.4 14 19.3 8.2-2.9 14-9.9 14-19.3V21L32 15Z" fill="#FBD5DC"/>
+      <path d="M32 28c-2.5-3.1-7-.9-5.6 2.8.8 2 5.6 5.2 5.6 5.2s4.8-3.2 5.6-5.2c1.4-3.7-3.1-5.9-5.6-2.8Z" fill="#A82439"/>
+    </symbol>
+
+    <!-- Question mark speech bubble -->
+    <symbol id="ico-question" viewBox="0 0 64 64">
+      <rect x="11" y="12" width="42" height="36" rx="14" fill="#FFFDFB" stroke="#4F2F7B" stroke-width="2.6"/>
+      <path d="M22 48l-4 7 12-7" fill="#FFFDFB" stroke="#4F2F7B" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M26.5 24.5a5.5 5.5 0 0 1 11 0c0 3.5-4.5 4.2-4.5 7.5" fill="none" stroke="#4F2F7B" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="33" cy="38.5" r="2.3" fill="#E06D94"/>
+    </symbol>
+
+    <!-- Cute heart calendar (21 days) -->
+    <symbol id="ico-hero-21" viewBox="0 0 64 64">
+      <rect x="10" y="15" width="44" height="39" rx="12" fill="#FFFDFB" stroke="#4B2B72" stroke-width="2.6"/>
+      <path d="M10 25h44" stroke="#4B2B72" stroke-width="2.4"/>
+      <rect x="20" y="9" width="5" height="11" rx="2.5" fill="#FFD3E2" stroke="#4B2B72" stroke-width="2"/>
+      <rect x="39" y="9" width="5" height="11" rx="2.5" fill="#FFD3E2" stroke="#4B2B72" stroke-width="2"/>
+      <path d="M32 34c-2.6-3.2-7.2-.9-5.8 2.8.8 2 5.8 5.2 5.8 5.2s5-3.2 5.8-5.2c1.4-3.7-3.2-6-5.8-2.8Z" fill="#E87296"/>
+    </symbol>
+
+    <!-- Cute leaf / boundaries story -->
+    <symbol id="ico-leaf" viewBox="0 0 64 64">
+      <path d="M16 46c0-20 14-32 34-32 0 20-12 34-32 34l-2-2Z" fill="#FFFDFB" stroke="#235A43" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M16 46L40 22" stroke="#235A43" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M27 35l8-1M31 31l-1-8" stroke="#6FB394" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Cute sun story -->
+    <symbol id="ico-sun" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="13" fill="#FFFDFB" stroke="#8C423B" stroke-width="2.6"/>
+      <circle cx="32" cy="32" r="8" fill="#FFD39E"/>
+      <path d="M32 10v6M32 48v6M10 32h6M48 32h6M16.5 16.5l4.2 4.2M43.3 43.3l4.2 4.2M47.5 16.5l-4.2 4.2M20.7 43.3l-4.2 4.2" stroke="#8C423B" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Cute care heart story -->
+    <symbol id="ico-care" viewBox="0 0 64 64">
+      <path d="M32 23c-6-7.5-17-2-13.8 6.8 2 5.4 13.8 14.5 13.8 14.5s11.8-9.1 13.8-14.5C49 21 38 15.5 32 23Z" fill="#FFD7E5" stroke="#FFFDFB" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M16 14l1.6 3.4 3.4 1.6-3.4 1.6L16 24l-1.6-3.4L11 19l3.4-1.6L16 14Z" fill="#FFE08A"/>
+      <circle cx="49" cy="18" r="2.8" fill="#FFFDFB" opacity=".9"/>
+    </symbol>
+  </defs>
+</svg>
+
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <main class="app-shell">
 <header class="topbar">
 <a class="brand" href="#" data-go="home" aria-label="Вместе — на главную"><span class="brand-mark"><img class="brand-logo" src="assets/brand.svg" alt="" aria-hidden="true"></span><span class="brand-word">вместе<span>.</span></span><span class="beta-chip">beta</span></a>
 <div class="topbar-actions">
 <button class="icon-button topbar-info-button" type="button" id="onboarding-replay" aria-label="Показать знакомство с приложением" title="О приложении"><span class="i">help</span></button>
-<button class="profile-button" type="button" data-toast="Профиль Марины — демонстрационный элемент" aria-label="Профиль Марины"><span>М</span></button>
+<button class="profile-button" type="button" data-toast="Профиль Марины · демо-режим" aria-label="Профиль Марины"><span>М</span></button>
 </div>
 </header>
 
 <section class="view active" id="view-home" aria-labelledby="home-title">
 <div class="greeting-row">
   <div>
-    <h1 id="home-title">Добрый день, Марина! <span class="wave">✳</span></h1>
+    <h1 id="home-title">Добрый день, Марина!</h1>
   </div>
   <div class="together-mark"><span class="together-heart">♥</span><span class="together-number">40</span><span class="together-label">дней вместе</span></div>
 </div>
@@ -36,31 +217,50 @@
 <section class="stories-section" aria-labelledby="stories-title">
   <div class="section-heading curated-heading">
     <div class="curated-heading-inner">
-      <span class="section-kicker">ПОДОБРАНО НА СЕГОДНЯ</span>
+      <span class="section-kicker">НА СЕГОДНЯ</span>
       <h2 id="stories-title">Полезное для вас сегодня</h2>
     </div>
   </div>
   <div class="story-rail">
-    <button class="story-card story-feature" type="button" data-story="0"><span class="story-orbit"><span class="story-symbol">♡</span></span><span class="story-title">Маленькие знаки заботы</span><span class="story-meta">Идея · 1 мин</span></button>
-    <button class="story-card story-lilac" type="button" data-story="1"><span class="story-orbit"><span class="story-symbol">✳</span></span><span class="story-title">Слышать друг друга</span><span class="story-meta">Совет</span></button>
-    <button class="story-card story-peach" type="button" data-story="2"><span class="story-orbit"><span class="story-symbol">☼</span></span><span class="story-title">Время только для нас</span><span class="story-meta">Практика</span></button>
-    <button class="story-card story-green" type="button" data-story="3"><span class="story-orbit"><span class="story-symbol">❋</span></span><span class="story-title">Бережные границы</span><span class="story-meta">Мысль дня</span></button>
+    <button class="story-card story-feature" type="button" data-story="0">
+      <span class="story-icon-wrap"><svg class="cute-icon story-svg"><use href="#ico-care"/></svg></span>
+      <span class="story-title">Маленькие знаки заботы</span>
+      <span class="story-meta">Идея · 1 мин</span>
+    </button>
+    <button class="story-card story-lilac" type="button" data-story="1">
+      <span class="story-icon-wrap"><svg class="cute-icon story-svg"><use href="#ico-listen"/></svg></span>
+      <span class="story-title">Слышать друг друга</span>
+      <span class="story-meta">Совет</span>
+    </button>
+    <button class="story-card story-peach" type="button" data-story="2">
+      <span class="story-icon-wrap"><svg class="cute-icon story-svg"><use href="#ico-sun"/></svg></span>
+      <span class="story-title">Время только для нас</span>
+      <span class="story-meta">Практика</span>
+    </button>
+    <button class="story-card story-green" type="button" data-story="3">
+      <span class="story-icon-wrap"><svg class="cute-icon story-svg"><use href="#ico-leaf"/></svg></span>
+      <span class="story-title">Бережные границы</span>
+      <span class="story-meta">Мысль дня</span>
+    </button>
   </div>
 </section>
 
 <section class="today-card" aria-labelledby="today-title">
   <div class="today-top">
     <div>
-      <span class="today-kicker">ПЛАН ДЛЯ ДВОИХ</span>
       <h2 id="today-title">Задания на сегодня</h2>
-      <p class="today-subtitle">Короткие действия и вопрос для разговора</p>
+      <p class="today-subtitle" id="today-subtitle">Три коротких дела и вопрос для разговора</p>
     </div>
     <div class="progress-ring" id="today-ring" style="--progress:0deg"><span id="today-count">0/4</span></div>
   </div>
+  <div class="today-celebration" id="today-celebration" hidden>
+    <span>♥</span>
+    <b>Все задания на сегодня выполнены! Отличный шаг для вас двоих.</b>
+  </div>
   <div class="today-tasks">
     <label class="task-row">
-      <input type="checkbox" class="today-check">
-      <span class="task-icon lavender">☼</span>
+      <input type="checkbox" class="today-check" data-task-id="walk">
+      <span class="task-icon lavender"><svg class="cute-icon task-svg"><use href="#ico-sun"/></svg></span>
       <span class="task-copy">
         <span class="item-type-badge badge-task">Задание</span>
         <b>Немного прогуляться</b>
@@ -69,8 +269,8 @@
       <span class="task-check"><span class="i">check</span></span>
     </label>
     <label class="task-row">
-      <input type="checkbox" class="today-check">
-      <span class="task-icon pink">♡</span>
+      <input type="checkbox" class="today-check" data-task-id="plans">
+      <span class="task-icon pink"><svg class="cute-icon task-svg"><use href="#ico-plans"/></svg></span>
       <span class="task-copy">
         <span class="item-type-badge badge-task">Задание</span>
         <b>Обсудить планы на неделю</b>
@@ -79,8 +279,8 @@
       <span class="task-check"><span class="i">check</span></span>
     </label>
     <label class="task-row">
-      <input type="checkbox" class="today-check">
-      <span class="task-icon peach">☾</span>
+      <input type="checkbox" class="today-check" data-task-id="offline">
+      <span class="task-icon peach"><svg class="cute-icon task-svg"><use href="#ico-coffee"/></svg></span>
       <span class="task-copy">
         <span class="item-type-badge badge-task">Задание</span>
         <b>Побыть без телефонов</b>
@@ -90,14 +290,14 @@
     </label>
     <div class="today-question-row" id="today-question-row">
       <div class="today-question-head">
-        <span class="task-icon question-icon">?</span>
+        <span class="task-icon question-icon"><svg class="cute-icon task-svg"><use href="#ico-question"/></svg></span>
         <div class="task-copy">
           <span class="item-type-badge badge-question" id="today-question-badge">Вопрос дня</span>
           <b>Что помогает тебе чувствовать, что мы одна команда?</b>
-          <small>Ответы личные, пока каждый не решит поделиться.</small>
+          <small id="today-question-hint">Личные заметки — делитесь, когда захотите.</small>
         </div>
       </div>
-      <button class="button button-primary button-small today-question-btn" type="button" id="today-question-btn" data-open="question-dialog">Ответить на вопрос <span class="i tiny">arrow_forward</span></button>
+      <button class="button button-primary button-small today-question-btn" type="button" id="today-question-btn" data-open="question-dialog">Ответить <span class="i tiny">arrow_forward</span></button>
     </div>
   </div>
 </section>
@@ -106,7 +306,7 @@
 <section class="view" id="view-practices" aria-labelledby="practices-title" hidden>
 <div class="page-intro practice-page-heading">
   <div>
-    <h1 id="practices-title">Практики <span class="title-spark">✳</span></h1>
+    <h1 id="practices-title">Практики</h1>
     <p class="page-subtitle">Упражнения, темы и программы для двоих</p>
   </div>
 </div>
@@ -116,7 +316,7 @@
     <span class="collection-bar-icon"><span class="i">bookmark</span></span>
     <span class="collection-bar-copy">
       <b>Моя подборка</b>
-      <small>Сохранённые практики и материалы</small>
+      <small>Избранное и недавно открытое</small>
     </span>
     <span class="collection-count" id="favorites-total">0</span>
     <span class="i collection-bar-arrow">chevron_right</span>
@@ -125,17 +325,22 @@
 
 <div class="practice-hero practice-item" data-category="programs">
   <div class="hero-copy">
-    <span class="hero-tag">ОТДЕЛЬНАЯ ПРОГРАММА</span>
+    <span class="hero-tag">ПРОГРАММА</span>
     <h2>21 день<br>вместе</h2>
     <p class="program-home-progress" id="program-home-progress"></p>
-    <button class="button button-light button-small" type="button" data-open="program-dialog" id="program-hero-button">Посмотреть программу <span class="i tiny">arrow_forward</span></button>
+    <button class="button button-light button-small" type="button" data-open="program-dialog" id="program-hero-button">Открыть <span class="i tiny">arrow_forward</span></button>
   </div>
-  <div class="hero-illustration" aria-hidden="true"><div class="hero-sun"></div><div class="hero-heart">♥</div><div class="hero-blob blob-a"></div><div class="hero-blob blob-b"></div><span class="hero-star star-a">✳</span><span class="hero-star star-b">✦</span></div>
+  <div class="hero-illustration" aria-hidden="true">
+    <div class="hero-sun"></div>
+    <svg class="hero-svg-icon"><use href="#ico-hero-21"/></svg>
+    <div class="hero-blob blob-a"></div>
+    <div class="hero-blob blob-b"></div>
+    <span class="hero-star star-a">✦</span>
+  </div>
 </div>
 
 <div class="section-heading practice-format-heading">
   <div>
-    <span class="section-kicker">КАТАЛОГ</span>
     <h2>Выберите формат</h2>
   </div>
 </div>
@@ -153,11 +358,9 @@
 <section class="practice-grid">
   <article class="content-card card-tone-habits practice-item" data-category="habits">
     <div class="card-visual visual-habits">
-      <span class="visual-big">☕</span>
+      <svg class="cute-icon card-svg"><use href="#ico-coffee"/></svg>
       <span class="visual-caption">7 ДНЕЙ</span>
-      <button class="practice-bookmark" type="button" data-favorite-item="habit-rituals" aria-label="Добавить в избранное" aria-pressed="false"><span class="i">bookmark_add</span></button>
-      <span class="practice-award"><span class="i">auto_awesome</span> На каждый день</span>
-      <i>♡</i>
+      <button class="practice-bookmark" type="button" data-favorite-item="habit-rituals" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
     </div>
     <div class="content-card-body">
       <div class="meta-line"><span class="format-pill pill-habits">Привычки</span><span>5 мин в день</span></div>
@@ -168,11 +371,9 @@
 
   <article class="content-card card-tone-exercise practice-item" data-category="exercises">
     <div class="card-visual visual-exercise">
-      <span class="visual-big">♡</span>
+      <svg class="cute-icon card-svg"><use href="#ico-listen"/></svg>
       <span class="visual-caption">ДЛЯ ДВОИХ</span>
-      <button class="practice-bookmark" type="button" data-favorite-item="exercise-listening" aria-label="Добавить в избранное" aria-pressed="false"><span class="i">bookmark_add</span></button>
-      <span class="practice-award"><span class="i">auto_awesome</span> Выбор команды</span>
-      <i>✳</i>
+      <button class="practice-bookmark" type="button" data-favorite-item="exercise-listening" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
     </div>
     <div class="content-card-body">
       <div class="meta-line"><span class="format-pill pill-exercise">Упражнение</span><span>4 мин</span></div>
@@ -183,156 +384,131 @@
 
   <article class="content-card card-tone-test practice-item" data-category="tests">
     <div class="card-visual visual-test">
-      <span class="visual-big">?</span>
-      <span class="visual-caption">ИНТЕРАКТИВ</span>
-      <button class="practice-bookmark" type="button" data-favorite-item="quiz-communication" aria-label="Добавить в избранное" aria-pressed="false"><span class="i">bookmark_add</span></button>
-      <span class="practice-award"><span class="i">auto_awesome</span> Для начала</span>
-      <i>✦</i>
+      <svg class="cute-icon card-svg"><use href="#ico-quiz"/></svg>
+      <span class="visual-caption">3 ВОПРОСА</span>
+      <button class="practice-bookmark" type="button" data-favorite-item="quiz-communication" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-test">Мини-тест</span><span>3–5 мин</span></div>
+      <div class="meta-line"><span class="format-pill pill-test">Мини-тест</span><span>3 мин</span></div>
       <h3>Как нам удобнее договариваться?</h3>
-      <button class="card-link" type="button" data-start-quiz>Пройти тест <span class="i tiny">arrow_forward</span></button>
+      <button class="card-link" type="button" data-start-quiz="communication">Пройти <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-test-alt practice-item" data-category="tests">
     <div class="card-visual visual-test-alt">
-      <span class="visual-big">✳</span>
-      <span class="visual-caption">СКОРО</span>
-      <span class="practice-award"><span class="i">auto_awesome</span> Для разговора</span>
-      <i>♡</i>
+      <svg class="cute-icon card-svg"><use href="#ico-support"/></svg>
+      <span class="visual-caption">3 ВОПРОСА</span>
+      <button class="practice-bookmark" type="button" data-favorite-item="quiz-support" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
     </div>
     <div class="content-card-body">
       <div class="meta-line"><span class="format-pill pill-test-alt">Мини-тест</span><span>3 мин</span></div>
       <h3>Что для нас значит поддержка?</h3>
-      <button class="card-link" type="button" data-toast="Сценарий теста будет подготовлен после экспертных рекомендаций">Скоро <span class="i tiny">arrow_forward</span></button>
+      <button class="card-link" type="button" data-start-quiz="support">Пройти <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-cards practice-item" data-category="cards">
     <div class="card-visual visual-cards">
-      <span class="visual-big">♡</span>
-      <span class="visual-caption">КОЛОДА</span>
-      <button class="practice-bookmark" type="button" data-favorite-item="card-deck" aria-label="Добавить в избранное" aria-pressed="false"><span class="i">bookmark_add</span></button>
-      <span class="practice-award"><span class="i">auto_awesome</span> Для разговора</span>
-      <i>✦</i>
+      <svg class="cute-icon card-svg"><use href="#ico-cards"/></svg>
+      <span class="visual-caption">КОЛОДА · 6</span>
+      <button class="practice-bookmark" type="button" data-favorite-item="card-deck" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-cards">Карточки</span><span>Короткий формат</span></div>
+      <div class="meta-line"><span class="format-pill pill-cards">Карточки</span><span>6 карточек</span></div>
       <h3>Карточки и вопросы</h3>
-      <button class="card-link" type="button" data-open="card-deck-dialog">Посмотреть <span class="i tiny">arrow_forward</span></button>
+      <button class="card-link" type="button" data-open="card-deck-dialog">Открыть <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-materials practice-item" data-category="materials">
     <div class="card-visual visual-materials">
-      <span class="visual-big">▤</span>
-      <span class="visual-caption">ЧТЕНИЕ</span>
-      <button class="practice-bookmark" type="button" data-favorite-item="short-materials" aria-label="Добавить в избранное" aria-pressed="false"><span class="i">bookmark_add</span></button>
-      <span class="practice-award"><span class="i">auto_awesome</span> Короткий формат</span>
-      <i>✳</i>
+      <svg class="cute-icon card-svg"><use href="#ico-book"/></svg>
+      <span class="visual-caption">ЧТЕНИЕ · 3</span>
+      <button class="practice-bookmark" type="button" data-favorite-item="short-materials" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-materials">Материалы</span><span>Чтение</span></div>
+      <div class="meta-line"><span class="format-pill pill-materials">Материалы</span><span>3 мин</span></div>
       <h3>Короткие материалы</h3>
-      <button class="card-link" type="button" data-open="material-dialog">Посмотреть <span class="i tiny">arrow_forward</span></button>
+      <button class="card-link" type="button" data-open="material-dialog">Читать <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-topic practice-item" data-category="dialogs">
     <div class="card-visual visual-topic-home">
-      <span class="visual-big">⌂</span>
-      <span class="visual-caption">ВОПРОСЫ</span>
-      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
-      <i>♡</i>
+      <svg class="cute-icon card-svg"><use href="#ico-home"/></svg>
+      <span class="visual-caption">4 ВОПРОСА</span>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span class="topic-card-count" data-topic-count="Быт и обязанности">0/4</span></div>
       <h3>Быт и обязанности</h3>
-      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
-      <p class="topic-card-example">«Как вам удобнее распределять повседневные дела?»</p>
-      <button class="card-link" type="button" data-topic="Быт и обязанности">Открыть тему <span class="i tiny">arrow_forward</span></button>
+      <p class="topic-card-example">«Какие домашние дела даются тебе тяжелее всего?»</p>
+      <button class="card-link" type="button" data-topic="Быт и обязанности">Обсудить <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-topic practice-item" data-category="dialogs">
     <div class="card-visual visual-topic-money">
-      <span class="visual-big">₽</span>
-      <span class="visual-caption">ВОПРОСЫ</span>
-      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
-      <i>✦</i>
+      <svg class="cute-icon card-svg"><use href="#ico-money"/></svg>
+      <span class="visual-caption">4 ВОПРОСА</span>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span class="topic-card-count" data-topic-count="Деньги и бюджет">0/4</span></div>
       <h3>Деньги и бюджет</h3>
-      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
-      <p class="topic-card-example">«Как вам комфортнее планировать общие расходы?»</p>
-      <button class="card-link" type="button" data-topic="Деньги и бюджет">Открыть тему <span class="i tiny">arrow_forward</span></button>
+      <p class="topic-card-example">«Как нам комфортнее планировать общие траты?»</p>
+      <button class="card-link" type="button" data-topic="Деньги и бюджет">Обсудить <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-topic practice-item" data-category="dialogs">
     <div class="card-visual visual-topic-boundaries">
-      <span class="visual-big">☼</span>
-      <span class="visual-caption">ВОПРОСЫ</span>
-      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
-      <i>✳</i>
+      <svg class="cute-icon card-svg"><use href="#ico-boundaries"/></svg>
+      <span class="visual-caption">4 ВОПРОСА</span>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span class="topic-card-count" data-topic-count="Личные границы">0/4</span></div>
       <h3>Личные границы</h3>
-      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
-      <p class="topic-card-example">«Как вам удобнее планировать время для себя?»</p>
-      <button class="card-link" type="button" data-topic="Личные границы">Открыть тему <span class="i tiny">arrow_forward</span></button>
+      <p class="topic-card-example">«Сколько времени наедине с собой помогает тебе отдохнуть?»</p>
+      <button class="card-link" type="button" data-topic="Личные границы">Обсудить <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-topic practice-item" data-category="dialogs">
     <div class="card-visual visual-topic-family">
-      <span class="visual-big">♡</span>
-      <span class="visual-caption">ВОПРОСЫ</span>
-      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
-      <i>✦</i>
+      <svg class="cute-icon card-svg"><use href="#ico-family"/></svg>
+      <span class="visual-caption">4 ВОПРОСА</span>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span class="topic-card-count" data-topic-count="Родственники">0/4</span></div>
       <h3>Родственники</h3>
-      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
-      <p class="topic-card-example">«Как комфортнее планировать встречи с родственниками?»</p>
-      <button class="card-link" type="button" data-topic="Родственники">Открыть тему <span class="i tiny">arrow_forward</span></button>
+      <p class="topic-card-example">«Как нам удобнее договариваться о встречах с родными?»</p>
+      <button class="card-link" type="button" data-topic="Родственники">Обсудить <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-topic practice-item" data-category="dialogs">
     <div class="card-visual visual-topic-talk">
-      <span class="visual-big">…</span>
-      <span class="visual-caption">ВОПРОСЫ</span>
-      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
-      <i>♡</i>
+      <svg class="cute-icon card-svg"><use href="#ico-talk"/></svg>
+      <span class="visual-caption">4 ВОПРОСА</span>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span class="topic-card-count" data-topic-count="Общение и разногласия">0/4</span></div>
       <h3>Общение и разногласия</h3>
-      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
-      <p class="topic-card-example">«Как удобнее возвращаться к непростому разговору?»</p>
-      <button class="card-link" type="button" data-topic="Общение и разногласия">Открыть тему <span class="i tiny">arrow_forward</span></button>
+      <p class="topic-card-example">«Когда разговор накаляется, что помогает взять паузу?»</p>
+      <button class="card-link" type="button" data-topic="Общение и разногласия">Обсудить <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 
   <article class="content-card card-tone-topic practice-item" data-category="dialogs">
     <div class="card-visual visual-topic-plans">
-      <span class="visual-big">✦</span>
-      <span class="visual-caption">ВОПРОСЫ</span>
-      <span class="practice-award"><span class="i">forum</span> Вдвоём</span>
-      <i>✳</i>
+      <svg class="cute-icon card-svg"><use href="#ico-plans"/></svg>
+      <span class="visual-caption">4 ВОПРОСА</span>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span>Не чат</span></div>
+      <div class="meta-line"><span class="format-pill pill-topics">Темы для разговора</span><span class="topic-card-count" data-topic-count="Совместные планы">0/4</span></div>
       <h3>Совместные планы</h3>
-      <p class="topic-card-note">Вопросы для обсуждения с партнёром, не чат и не скрипты.</p>
-      <p class="topic-card-example">«Как вам удобнее выбирать общие планы?»</p>
-      <button class="card-link" type="button" data-topic="Совместные планы">Открыть тему <span class="i tiny">arrow_forward</span></button>
+      <p class="topic-card-example">«О каком общем событии ты давно мечтаешь?»</p>
+      <button class="card-link" type="button" data-topic="Совместные планы">Обсудить <span class="i tiny">arrow_forward</span></button>
     </div>
   </article>
 </section>
@@ -340,7 +516,7 @@
 
 <section class="view" id="view-help" aria-labelledby="help-title" hidden>
 <div class="page-intro">
-  <h1 id="help-title">Помощь <span class="title-spark">✳</span></h1>
+  <h1 id="help-title">Помощь</h1>
 </div>
 <section id="help-start">
   <div class="help-welcome-card">
@@ -351,58 +527,58 @@
   <div class="help-category-label">Отношения</div>
   <div class="issue-list issue-grid">
     <button class="issue-row issue-accent-mint" type="button" data-issue="Не удаётся распределить бытовую нагрузку">
-      <span class="issue-icon mint">☼</span>
-      <span class="issue-copy"><b>Быт и нагрузка</b><small>Когда домашние дела вызывают усталость и споры.</small></span>
+      <span class="issue-icon mint"><svg class="cute-icon issue-svg"><use href="#ico-home"/></svg></span>
+      <span class="issue-copy"><b>Быт и нагрузка</b><small>Домашние дела вызывают усталость и споры.</small></span>
       <span class="i">arrow_forward</span>
     </button>
     <button class="issue-row issue-accent-pink" type="button" data-issue="Конфликты и непонимание">
-      <span class="issue-icon pink">♡</span>
-      <span class="issue-copy"><b>Частые ссоры</b><small>Если разногласия повторяются и трудно услышать друг друга.</small></span>
+      <span class="issue-icon pink"><svg class="cute-icon issue-svg"><use href="#ico-talk"/></svg></span>
+      <span class="issue-copy"><b>Частые ссоры</b><small>Разногласия повторяются и трудно услышать друг друга.</small></span>
       <span class="i">arrow_forward</span>
     </button>
     <button class="issue-row issue-accent-lilac" type="button" data-issue="Тревога и эмоционально тяжело">
-      <span class="issue-icon lilac">✳</span>
-      <span class="issue-copy"><b>Эмоционально тяжело</b><small>Когда накрывают тревога, усталость или чувство одиночества.</small></span>
+      <span class="issue-icon lilac"><svg class="cute-icon issue-svg"><use href="#ico-emotions"/></svg></span>
+      <span class="issue-copy"><b>Эмоционально тяжело</b><small>Тревога, выгорание или чувство одиночества.</small></span>
       <span class="i">arrow_forward</span>
     </button>
     <button class="issue-row issue-accent-sand" type="button" data-issue="Отношения с родственниками и личные границы">
-      <span class="issue-icon sand">♡</span>
-      <span class="issue-copy"><b>Личные границы</b><small>Если сложно договориться о границах с родными или близкими.</small></span>
+      <span class="issue-icon sand"><svg class="cute-icon issue-svg"><use href="#ico-boundaries"/></svg></span>
+      <span class="issue-copy"><b>Личные границы</b><small>Сложно с давлением близких и договорённостями.</small></span>
       <span class="i">arrow_forward</span>
     </button>
   </div>
 
-  <div class="help-category-label">Семья и социальная поддержка</div>
+  <div class="help-category-label">Семья и поддержка</div>
   <div class="issue-list issue-grid">
     <button class="issue-row issue-accent-peach" type="button" data-issue="Финансы, жильё и льготы">
-      <span class="issue-icon peach">₽</span>
-      <span class="issue-copy"><b>Финансы и жильё</b><small>Помощь с выплатами, льготами и жилищными вопросами.</small></span>
+      <span class="issue-icon peach"><svg class="cute-icon issue-svg"><use href="#ico-money"/></svg></span>
+      <span class="issue-copy"><b>Финансы и жильё</b><small>Выплаты, льготы и жилищные вопросы.</small></span>
       <span class="i">arrow_forward</span>
     </button>
     <button class="issue-row issue-accent-lavender" type="button" data-issue="Семье нужна социальная поддержка">
-      <span class="issue-icon lavender">⌂</span>
-      <span class="issue-copy"><b>Поддержка семьи</b><small>Сопровождение и доступные услуги для семьи и детей.</small></span>
+      <span class="issue-icon lavender"><svg class="cute-icon issue-svg"><use href="#ico-family"/></svg></span>
+      <span class="issue-copy"><b>Поддержка семьи</b><small>Сопровождение и услуги для семей с детьми.</small></span>
       <span class="i">arrow_forward</span>
     </button>
   </div>
 
   <section class="safety-block" aria-labelledby="safety-block-title">
     <div class="safety-block-head">
-      <span class="safety-block-icon" aria-hidden="true"><span class="i">shield</span></span>
+      <span class="safety-block-icon" aria-hidden="true"><svg class="cute-icon safety-svg"><use href="#ico-shield"/></svg></span>
       <div>
         <span class="safety-block-kicker">ЭКСТРЕННАЯ ПОДДЕРЖКА</span>
         <h2 id="safety-block-title">Дом небезопасен</h2>
-        <p class="safety-block-text">При угрозах, насилии или страхе за свою безопасность обратитесь напрямую.</p>
+        <p class="safety-block-text">При угрозах, насилии или страхе за себя обратитесь напрямую.</p>
       </div>
     </div>
     <div class="emergency-contacts" aria-label="Экстренные контакты">
       <a class="emergency-contact emergency-112" href="tel:112">
         <span class="emergency-number">112</span>
-        <span class="emergency-label">Экстренные службы · круглосуточно</span>
+        <span class="emergency-label">Экстренные службы · 24/7</span>
       </a>
       <a class="emergency-contact emergency-women" href="tel:88007000600">
         <span class="emergency-number">8 800 7000 600</span>
-        <span class="emergency-label">Линия поддержки при домашнем насилии · бесплатно и круглосуточно</span>
+        <span class="emergency-label">Линия помощи при насилии · бесплатно</span>
       </a>
     </div>
     <button class="safety-route-button" type="button" data-issue="Небезопасная ситуация дома">
@@ -422,37 +598,37 @@
   <section class="help-stage-block help-solutions-section">
     <div class="help-stage-head">
       <span class="stage-chip stage-chip-solutions">ПРАКТИЧЕСКИЕ ШАГИ</span>
-      <h3>Что можно попробовать</h3>
+      <h3>С чего начать</h3>
     </div>
     <div class="help-solutions" id="help-solutions"></div>
   </section>
   <section class="help-stage-block help-articles-section">
     <div class="help-stage-head">
-      <span class="stage-chip stage-chip-articles">СТАТЬИ И МАТЕРИАЛЫ</span>
-      <h3>Материалы по теме</h3>
+      <span class="stage-chip stage-chip-articles">МАТЕРИАЛЫ</span>
+      <h3>Коротко по теме</h3>
     </div>
     <div class="help-article-list" id="help-articles"></div>
   </section>
   <section class="help-stage-block help-related-practices" id="help-related-practices" hidden>
     <div class="help-stage-head">
       <span class="stage-chip stage-chip-practices">ПРАКТИКИ</span>
-      <h3>Подходящие практики</h3>
+      <h3>Попробуйте вместе</h3>
     </div>
     <div class="help-practice-list" id="help-practice-list"></div>
   </section>
   <section class="help-next-specialist">
-    <span class="help-next-label">СЛЕДУЮЩИЙ ШАГ · ПОДДЕРЖКА СПЕЦИАЛИСТА</span>
-    <h3>К кому можно обратиться</h3>
+    <span class="help-next-label">СЛЕДУЮЩИЙ ШАГ</span>
+    <h3>К кому обратиться</h3>
     <div class="help-specialist-teaser">
       <span class="support-icon lavender"><span class="i" id="help-specialist-icon">support_agent</span></span>
       <div><b id="help-specialist-teaser-role">Специалист</b><small id="help-specialist-teaser-description"></small></div>
     </div>
-    <p class="help-partner-status" id="help-partner-status">Партнёрская организация для этого направления уточняется.</p>
+    <p class="help-partner-status" id="help-partner-status">Организация-партнёр в Санкт-Петербурге уточняется для пилота.</p>
   </section>
 </section>
 </section>
 
-<button class="search-fab" type="button" id="search-fab" aria-label="Открыть поиск материалов и помощи" aria-haspopup="dialog" aria-controls="search-dialog" title="Найти материал или помощь"><span class="i">search</span></button>
+<button class="search-fab" type="button" id="search-fab" aria-label="Открыть поиск" aria-haspopup="dialog" aria-controls="search-dialog" title="Поиск"><span class="i">search</span></button>
 
 </main>
 
@@ -462,6 +638,7 @@
 <button class="nav-item" type="button" data-nav="help"><span class="i">favorite</span><span>Помощь</span></button>
 </nav>
 
+<!-- Onboarding -->
 <dialog class="modal onboarding-dialog" id="onboarding-dialog" aria-labelledby="onboarding-title">
   <div class="onboarding-panel">
     <div class="onboarding-top">
@@ -469,7 +646,7 @@
       <button class="onboarding-skip" type="button" id="onboarding-skip">Пропустить</button>
     </div>
     <div class="onboarding-body" id="onboarding-body">
-      <div class="onboarding-visual" id="onboarding-visual"></div>
+      <div class="onboarding-visual" id="onboarding-visual"><svg class="cute-icon onboarding-svg" id="onboarding-svg"><use href="#ico-care"/></svg></div>
       <span class="onboarding-kicker" id="onboarding-kicker"></span>
       <h2 id="onboarding-title"></h2>
       <p id="onboarding-description"></p>
@@ -482,43 +659,252 @@
   </div>
 </dialog>
 
+<!-- Search -->
 <dialog class="modal search-dialog" id="search-dialog" aria-labelledby="search-title">
 <div class="search-panel">
   <div class="search-head">
-    <div><p class="search-kicker">ПОИСК ПО ПЛАТФОРМЕ</p><h2 id="search-title">Что вас беспокоит?</h2></div>
+    <div><p class="search-kicker">ПОИСК</p><h2 id="search-title">Что хотите найти?</h2></div>
     <button class="modal-close search-close" type="button" data-close="search-dialog" aria-label="Закрыть поиск"><span class="i">close</span></button>
   </div>
   <form class="search-form" id="smart-search-form" role="search">
     <label class="visually-hidden" for="smart-search-input">Опишите ситуацию своими словами</label>
-    <input class="search-input" id="smart-search-input" type="search" placeholder="Например, мы часто ссоримся…" autocomplete="off" enterkeyhint="search">
+    <input class="search-input" id="smart-search-input" type="search" placeholder="Например: часто ссоримся, бюджет…" autocomplete="off" enterkeyhint="search">
     <button class="search-submit" type="submit" aria-label="Найти"><span class="i">search</span></button>
   </form>
-  <p class="search-hint">Поиск по материалам, практикам и вариантам помощи.</p>
   <div class="search-results" id="smart-search-results" aria-live="polite">
     <div class="search-empty"><span class="i">travel_explore</span><p>Опишите ситуацию своими словами.</p><small>Например: «не можем договориться о деньгах»</small></div>
   </div>
 </div>
 </dialog>
 
-<dialog class="modal story-dialog" id="story-dialog"><div class="story-modal-surface" id="story-modal-surface"><div class="story-progress"><span id="story-progress-bar"></span></div><button class="modal-close story-close" type="button" data-close="story-dialog" aria-label="Закрыть"><span class="i">close</span></button><div class="story-modal-content"><p class="story-kicker" id="story-kind"></p><div class="story-modal-illustration" id="story-illustration">♡</div><h2 id="story-heading"></h2><p id="story-description"></p><span class="story-placeholder-label">Демонстрационный материал · требует экспертной проверки</span></div><div class="story-modal-controls"><button class="button button-tonal" type="button" id="story-prev">Назад</button><button class="button button-primary" type="button" id="story-next">Дальше <span class="i tiny">arrow_forward</span></button></div></div></dialog>
+<!-- Stories -->
+<dialog class="modal story-dialog" id="story-dialog">
+  <div class="story-modal-surface" id="story-modal-surface">
+    <div class="story-progress"><span id="story-progress-bar"></span></div>
+    <button class="modal-close story-close" type="button" data-close="story-dialog" aria-label="Закрыть"><span class="i">close</span></button>
+    <div class="story-modal-content">
+      <p class="story-kicker" id="story-kind"></p>
+      <div class="story-modal-illustration"><svg class="cute-icon story-modal-svg" id="story-svg"><use href="#ico-care"/></svg></div>
+      <h2 id="story-heading"></h2>
+      <p id="story-description"></p>
+      <button class="button button-light button-small story-cta" type="button" id="story-cta" hidden></button>
+    </div>
+    <div class="story-modal-controls">
+      <button class="button button-tonal" type="button" id="story-prev">Назад</button>
+      <button class="button button-primary" type="button" id="story-next">Дальше <span class="i tiny">arrow_forward</span></button>
+    </div>
+  </div>
+</dialog>
 
-<dialog class="modal" id="question-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ВОПРОС ДНЯ</span><button class="modal-close" type="button" data-close="question-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><h2>Что помогает тебе чувствовать, что мы одна команда?</h2><div class="answer-step-indicator"><span class="answer-step-dot active" id="answer-step-dot-1">1</span><span class="answer-step-line"></span><span class="answer-step-dot" id="answer-step-dot-2">2</span></div><section id="answer-my-step"><label class="form-label" for="daily-answer">Сначала ваш ответ</label><textarea class="text-input" id="daily-answer" rows="4" placeholder="Напишите то, чем хочется поделиться…"></textarea><p class="privacy-hint"><span class="i">lock</span><span>Ответ не отправляется и не показывается партнёру автоматически.</span></p><div class="modal-actions"><button class="button button-primary" type="button" id="save-my-daily-answer">Сохранить и передать партнёру</button></div></section><section id="answer-partner-step" hidden><div class="answer-owner-label">Теперь может ответить партнёр</div><textarea class="text-input" id="partner-daily-answer" rows="4" placeholder="Ответ партнёра (по желанию)"></textarea><div class="modal-actions answer-actions-stack"><button class="button button-tonal" type="button" id="keep-own-daily-answer">Оставить только мой ответ</button><button class="button button-primary" type="button" id="save-both-daily-answers">Сохранить оба ответа</button></div></section><section id="answer-complete-step" hidden><div class="answer-complete-icon">♡</div><h3 id="answer-complete-title">Ответ сохранён</h3><p id="answer-complete-description">Можно вернуться к вопросу позже.</p><div class="answer-preview-card"><small>ВАШ ОТВЕТ</small><p id="daily-my-answer-preview"></p></div><div class="answer-preview-card" id="daily-partner-preview-card" hidden><small>ОТВЕТ ПАРТНЁРА</small><p id="daily-partner-answer-preview"></p></div><p class="privacy-hint"><span class="i">info</span><span>Демонстрационный сценарий: ответы существуют только пока открыто это окно.</span></p><div class="modal-actions"><button class="button button-primary" type="button" data-close="question-dialog">Готово</button></div></section></div></dialog>
+<!-- Daily question (persisted in localStorage) -->
+<dialog class="modal" id="question-dialog">
+  <div class="modal-panel">
+    <div class="modal-top"><span class="modal-kicker">ВОПРОС ДНЯ</span><button class="modal-close" type="button" data-close="question-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <h2>Что помогает тебе чувствовать, что мы одна команда?</h2>
+    <div class="answer-step-indicator"><span class="answer-step-dot active" id="answer-step-dot-1">1</span><span class="answer-step-line"></span><span class="answer-step-dot" id="answer-step-dot-2">2</span></div>
+    <section id="answer-my-step">
+      <label class="form-label" for="daily-answer">Ваш ответ</label>
+      <textarea class="text-input" id="daily-answer" rows="4" placeholder="Напишите пару слов…"></textarea>
+      <p class="privacy-hint"><span class="i">lock</span><span>Сохраняется только на этом устройстве.</span></p>
+      <div class="modal-actions"><button class="button button-primary" type="button" id="save-my-daily-answer">Дальше: ответ партнёра</button></div>
+    </section>
+    <section id="answer-partner-step" hidden>
+      <div class="answer-owner-label">Теперь может ответить партнёр</div>
+      <textarea class="text-input" id="partner-daily-answer" rows="4" placeholder="Ответ партнёра (по желанию)"></textarea>
+      <div class="modal-actions answer-actions-stack">
+        <button class="button button-tonal" type="button" id="keep-own-daily-answer">Сохранить мой</button>
+        <button class="button button-primary" type="button" id="save-both-daily-answers">Сохранить оба</button>
+      </div>
+    </section>
+    <section id="answer-complete-step" hidden>
+      <div class="answer-complete-icon">♥</div>
+      <h3 id="answer-complete-title">Ответ сохранён</h3>
+      <p id="answer-complete-description">Можно обсудить его в спокойный момент.</p>
+      <div class="answer-preview-card"><small>ВАШ ОТВЕТ</small><p id="daily-my-answer-preview"></p></div>
+      <div class="answer-preview-card" id="daily-partner-preview-card" hidden><small>ОТВЕТ ПАРТНЁРА</small><p id="daily-partner-answer-preview"></p></div>
+      <div class="modal-actions answer-actions-stack">
+        <button class="button button-tonal" type="button" id="edit-daily-answer">Изменить</button>
+        <button class="button button-primary" type="button" data-close="question-dialog">Готово</button>
+      </div>
+    </section>
+  </div>
+</dialog>
 
-<dialog class="modal" id="program-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ПРОГРАММА · 21 ДЕНЬ</span><button class="modal-close" type="button" data-close="program-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><div class="modal-hero-mark">21</div><h2>21 день вместе</h2><div class="program-progress-panel"><div class="program-progress-top"><b id="program-progress-label">Пройдено 0 из 21 дней</b><span id="program-progress-percent">0%</span></div><div class="program-progress-track"><span id="program-progress-bar"></span></div><p id="program-next-step-label">Можно двигаться в собственном темпе.</p></div><div class="program-preview"><span>01</span><div><b>Этап 1</b><small>Знакомство с форматом программы</small></div></div><div class="program-preview"><span>02</span><div><b>Этап 2</b><small>Основная последовательность практик</small></div></div><div class="program-preview"><span>03</span><div><b>Этап 3</b><small>Подведение итогов и продолжение</small></div></div><p class="demo-note modal-demo-note">Структура и содержание этапов будут дополнены после экспертных рекомендаций.</p><div class="modal-actions"><button class="button button-tonal" type="button" data-close="program-dialog">Закрыть</button><button class="button button-primary" type="button" id="program-complete-day">Отметить день и продолжить</button></div></div></dialog>
+<!-- 21 days program -->
+<dialog class="modal" id="program-dialog">
+  <div class="modal-panel">
+    <div class="modal-top"><span class="modal-kicker">ПРОГРАММА · 21 ДЕНЬ</span><button class="modal-close" type="button" data-close="program-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <h2>21 день вместе</h2>
+    <div class="program-progress-panel">
+      <div class="program-progress-top"><b id="program-progress-label">Пройдено 0 из 21</b><span id="program-progress-percent">0%</span></div>
+      <div class="program-progress-track"><span id="program-progress-bar"></span></div>
+      <p id="program-next-step-label">Двигайтесь в удобном темпе.</p>
+    </div>
+    <div class="program-day-grid" id="program-day-grid" aria-label="Дни программы"></div>
+    <div class="program-step-card" id="program-step-card">
+      <small id="program-step-kicker">ДЕНЬ 1</small>
+      <b id="program-step-title"></b>
+      <p id="program-step-text"></p>
+    </div>
+    <div class="modal-actions answer-actions-stack">
+      <button class="button button-tonal" type="button" id="program-reset-progress">Сбросить</button>
+      <button class="button button-primary" type="button" id="program-toggle-day">Отметить день выполненным</button>
+    </div>
+  </div>
+</dialog>
 
-<dialog class="modal" id="habits-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ПРИВЫЧКИ</span><button class="modal-close" type="button" data-close="habits-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><h2>Маленькие ритуалы</h2><div class="habit-list"><label><input type="checkbox"><span>Завтрак или чай вместе</span></label><label><input type="checkbox"><span>Прогулка без спешки</span></label><label><input type="checkbox"><span>15 минут разговора</span></label><label><input type="checkbox"><span>Совместный план на выходные</span></label></div><div class="modal-actions"><button class="button button-primary" type="button" data-close="habits-dialog">Готово</button></div></div></dialog>
+<!-- Habits -->
+<dialog class="modal" id="habits-dialog">
+  <div class="modal-panel">
+    <div class="modal-top"><span class="modal-kicker">ПРИВЫЧКИ</span><button class="modal-close" type="button" data-close="habits-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <h2>Маленькие ритуалы</h2>
+    <p class="modal-lead" id="habits-progress-label">Отмечено 0 из 4 на этой неделе</p>
+    <div class="habit-list">
+      <label><input type="checkbox" class="habit-check" data-habit-id="tea"><span>Завтрак или чай вместе без спешки</span></label>
+      <label><input type="checkbox" class="habit-check" data-habit-id="walk"><span>Короткая прогулка вдвоём</span></label>
+      <label><input type="checkbox" class="habit-check" data-habit-id="talk"><span>15 минут разговора о хорошем</span></label>
+      <label><input type="checkbox" class="habit-check" data-habit-id="weekend"><span>Общий план на выходные</span></label>
+    </div>
+    <div class="modal-actions"><button class="button button-primary" type="button" data-close="habits-dialog">Готово</button></div>
+  </div>
+</dialog>
 
-<dialog class="modal" id="exercise-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">УПРАЖНЕНИЕ ДЛЯ ДВОИХ</span><button class="modal-close" type="button" data-close="exercise-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><h2>Услышать и понять</h2><ol class="exercise-steps"><li><b>Один говорит</b><span>Время и тема будут заданы в итоговой версии.</span></li><li><b>Второй слушает</b><span>Формат обратной связи будет согласован со специалистом.</span></li><li><b>Поменяйтесь ролями</b><span>Возможность завершить упражнение в любой момент.</span></li></ol><div class="modal-actions"><button class="button button-primary" type="button" data-close="exercise-dialog">Понятно</button></div></div></dialog>
+<!-- Exercise with optional 2-min timer -->
+<dialog class="modal" id="exercise-dialog">
+  <div class="modal-panel">
+    <div class="modal-top"><span class="modal-kicker">УПРАЖНЕНИЕ · 4 МИНУТЫ</span><button class="modal-close" type="button" data-close="exercise-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <h2>Услышать и понять</h2>
+    <ol class="exercise-steps">
+      <li><b>Один говорит (2 мин)</b><span>Расскажите, что сейчас важно, без перебивания.</span></li>
+      <li><b>Второй повторяет суть</b><span>Коротко перескажите услышанное своими словами.</span></li>
+      <li><b>Поменяйтесь ролями</b><span>Теперь говорит второй, первый внимательно слушает.</span></li>
+    </ol>
+    <div class="timer-widget">
+      <span class="timer-display" id="exercise-timer-display">02:00</span>
+      <div class="timer-controls">
+        <button class="button button-tonal button-small" type="button" id="exercise-timer-toggle">Запустить</button>
+        <button class="button button-ghost button-small" type="button" id="exercise-timer-reset">Сброс</button>
+      </div>
+    </div>
+    <div class="modal-actions answer-actions-stack">
+      <button class="button button-tonal" type="button" id="exercise-mark-done">Отметить выполненным</button>
+      <button class="button button-primary" type="button" data-close="exercise-dialog">Закрыть</button>
+    </div>
+  </div>
+</dialog>
 
-<dialog class="modal quiz-dialog" id="quiz-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">МИНИ-ТЕСТ · ДЕМО</span><button class="modal-close" type="button" data-close="quiz-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><div class="quiz-progress-label"><span id="quiz-step-label">ВОПРОС 1 ИЗ 3</span><span id="quiz-progress-percent">33%</span></div><div class="quiz-progress"><span id="quiz-progress-bar"></span></div><div id="quiz-stage"><h2 id="quiz-question">Как вам удобнее обсуждать общие планы?</h2><div class="quiz-options" id="quiz-options"></div></div><div class="quiz-result" id="quiz-result" hidden><div class="quiz-result-icon">♡</div><h2>Повод узнать друг друга лучше</h2><p>Этот опрос не оценивает отношения и не определяет совместимость. Используйте ответы как начало спокойного разговора.</p><div class="result-prompt" id="quiz-summary"></div><button class="button button-primary" type="button" data-close="quiz-dialog">Завершить</button></div></div></dialog>
+<!-- Mini-quizzes -->
+<dialog class="modal quiz-dialog" id="quiz-dialog">
+  <div class="modal-panel">
+    <div class="modal-top"><span class="modal-kicker" id="quiz-kicker">МИНИ-ТЕСТ</span><button class="modal-close" type="button" data-close="quiz-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <div class="quiz-progress-label"><span id="quiz-step-label">ВОПРОС 1 ИЗ 3</span><span id="quiz-progress-percent">33%</span></div>
+    <div class="quiz-progress"><span id="quiz-progress-bar"></span></div>
+    <div id="quiz-stage">
+      <h2 id="quiz-question"></h2>
+      <div class="quiz-options" id="quiz-options"></div>
+    </div>
+    <div class="quiz-result" id="quiz-result" hidden>
+      <div class="quiz-result-icon">♥</div>
+      <h2 id="quiz-result-title">Ваш ориентир</h2>
+      <p id="quiz-result-lead"></p>
+      <div class="result-prompt" id="quiz-summary"></div>
+      <div class="modal-actions answer-actions-stack">
+        <button class="button button-tonal" type="button" id="quiz-retry">Пройти ещё раз</button>
+        <button class="button button-primary" type="button" data-close="quiz-dialog">Готово</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
-<dialog class="modal" id="topic-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ТЕМА ДЛЯ РАЗГОВОРА</span><button class="modal-close" type="button" data-close="topic-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><span class="topic-dialog-symbol" id="topic-dialog-symbol">♡</span><h2 id="topic-dialog-title"></h2><h3 class="prompt-question" id="topic-prompt"></h3><div class="topic-options" id="topic-options"></div><div class="privacy-hint"><span class="i">lock</span><span>Выбранный вариант не сохраняется — используйте его как начало разговора.</span></div><div class="modal-actions"><button class="button button-primary" type="button" data-close="topic-dialog">Готово</button></div></div></dialog>
+<!-- Topic conversation deck (4 real questions per topic + discussed counter + random + copy) -->
+<dialog class="modal" id="topic-dialog">
+  <div class="modal-panel deck-modal">
+    <div class="modal-top"><span class="modal-kicker">ТЕМА ДЛЯ РАЗГОВОРА</span><button class="modal-close" type="button" data-close="topic-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <div class="topic-dialog-head">
+      <span class="topic-dialog-svg-wrap"><svg class="cute-icon topic-dialog-svg" id="topic-dialog-svg"><use href="#ico-home"/></svg></span>
+      <div>
+        <h2 id="topic-dialog-title"></h2>
+        <small class="topic-dialog-progress" id="topic-dialog-progress">Обсуждено 0 из 4</small>
+      </div>
+    </div>
+    <div class="deck-card topic-prompt-card" id="topic-prompt-card">
+      <div class="deck-card-top">
+        <span id="topic-question-index">ВОПРОС 1 / 4</span>
+        <span class="topic-discussed-pill" id="topic-discussed-pill" hidden>Обсудили ✓</span>
+      </div>
+      <h3 id="topic-prompt"></h3>
+      <p id="topic-prompt-tip"></p>
+    </div>
+    <div class="deck-actions">
+      <button class="button button-tonal" type="button" id="topic-prev">Назад</button>
+      <button class="button button-primary" type="button" id="topic-next">Следующий</button>
+    </div>
+    <div class="topic-tool-row">
+      <button class="topic-tool-btn" type="button" id="topic-mark-discussed" aria-pressed="false"><span class="i tiny">check_circle</span><span>Обсудили</span></button>
+      <button class="topic-tool-btn" type="button" id="topic-random"><span class="i tiny">shuffle</span><span>Случайный</span></button>
+      <button class="topic-tool-btn" type="button" id="topic-copy"><span class="i tiny">content_copy</span><span>Копировать</span></button>
+    </div>
+  </div>
+</dialog>
 
-<dialog class="modal" id="card-deck-dialog"><div class="modal-panel deck-modal"><div class="modal-top"><span class="modal-kicker">КАРТОЧКИ И КОЛОДЫ</span><button class="modal-close" type="button" data-close="card-deck-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><h2>Карточки для разговора</h2><div class="deck-card" id="deck-card"><div class="deck-card-top"><span id="deck-card-type">ВОПРОС ДЛЯ ДВОИХ</span><span id="deck-card-count">1 / 3</span></div><div class="deck-card-symbol">♡</div><h3 id="deck-card-title">Карточка-вопрос</h3><p id="deck-card-description">Здесь будет текст карточки. Формат позволяет открывать карточки по одной и переходить к следующей.</p></div><div class="deck-actions"><button class="button button-tonal" type="button" id="deck-previous">Назад</button><button class="button button-primary" type="button" id="deck-next">Следующая карточка</button></div><button class="deck-save-button" type="button" id="deck-save-card" aria-pressed="false"><span class="i">bookmark_add</span><span>Добавить колоду в избранное</span></button><p class="demo-note">Карточки показаны как демонстрационная структура. Содержание добавим отдельно.</p></div></dialog>
+<!-- Card deck -->
+<dialog class="modal" id="card-deck-dialog">
+  <div class="modal-panel deck-modal">
+    <div class="modal-top"><span class="modal-kicker">КАРТОЧКИ</span><button class="modal-close" type="button" data-close="card-deck-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <div class="deck-card" id="deck-card">
+      <div class="deck-card-top"><span id="deck-card-type">ВОПРОС</span><span id="deck-card-count">1 / 6</span></div>
+      <div class="deck-card-symbol"><svg class="cute-icon deck-svg"><use href="#ico-cards"/></svg></div>
+      <h3 id="deck-card-title"></h3>
+      <p id="deck-card-description"></p>
+    </div>
+    <div class="deck-actions">
+      <button class="button button-tonal" type="button" id="deck-previous">Назад</button>
+      <button class="button button-primary" type="button" id="deck-next">Следующая</button>
+    </div>
+    <div class="topic-tool-row two-col">
+      <button class="topic-tool-btn" type="button" id="deck-random"><span class="i tiny">shuffle</span><span>Случайная</span></button>
+      <button class="topic-tool-btn" type="button" id="deck-copy"><span class="i tiny">content_copy</span><span>Копировать</span></button>
+    </div>
+    <button class="deck-save-button" type="button" id="deck-save-card" aria-pressed="false"><span class="i">bookmark_add</span><span>Сохранить в «Мою подборку»</span></button>
+  </div>
+</dialog>
 
-<dialog class="modal" id="collection-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ВАШЕ ПРОСТРАНСТВО</span><button class="modal-close" type="button" data-close="collection-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><h2>Моя подборка</h2><div class="collection-tabs" role="tablist" aria-label="Мои материалы"><button class="collection-tab active" type="button" role="tab" aria-selected="true" id="collection-tab-favorites" data-collection-tab="favorites">Избранное</button><button class="collection-tab" type="button" role="tab" aria-selected="false" id="collection-tab-recent" data-collection-tab="recent">Недавно открыто</button></div><div class="collection-list" id="collection-list" aria-live="polite"></div><p class="demo-note">Подборка хранится только в этом браузере на данном устройстве. Программа «21 день вместе» доступна отдельно на экране «Практики».</p></div></dialog>
+<!-- Saved collection -->
+<dialog class="modal" id="collection-dialog">
+  <div class="modal-panel">
+    <div class="modal-top"><span class="modal-kicker">ИЗБРАННОЕ</span><button class="modal-close" type="button" data-close="collection-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <h2>Моя подборка</h2>
+    <div class="collection-tabs" role="tablist" aria-label="Мои материалы">
+      <button class="collection-tab active" type="button" role="tab" aria-selected="true" id="collection-tab-favorites" data-collection-tab="favorites">Избранное</button>
+      <button class="collection-tab" type="button" role="tab" aria-selected="false" id="collection-tab-recent" data-collection-tab="recent">Недавно открыто</button>
+    </div>
+    <div class="collection-list" id="collection-list" aria-live="polite"></div>
+    <p class="demo-note">Сохраняется только на этом устройстве. Программа «21 день вместе» всегда доступна на экране «Практики».</p>
+  </div>
+</dialog>
 
-<dialog class="modal" id="material-dialog"><div class="modal-panel"><div class="modal-top"><span class="modal-kicker">ОБРАЗОВАТЕЛЬНЫЕ МАТЕРИАЛЫ</span><button class="modal-close" type="button" data-close="material-dialog" aria-label="Закрыть"><span class="i">close</span></button></div><h2>Структура материала</h2><div class="program-preview"><span>01</span><div><b>Краткое введение</b><small>Тема и задача материала.</small></div></div><div class="program-preview"><span>02</span><div><b>Основная часть</b><small>Текст, иллюстрации или аудио.</small></div></div><div class="program-preview"><span>03</span><div><b>Следующий шаг</b><small>Связанная практика или маршрут помощи.</small></div></div><div class="modal-actions"><button class="button button-primary" type="button" data-close="material-dialog">Понятно</button></div></div></dialog>
+<!-- Short materials -->
+<dialog class="modal" id="material-dialog">
+  <div class="modal-panel">
+    <div class="modal-top"><span class="modal-kicker">КОРОТКИЕ МАТЕРИАЛЫ</span><button class="modal-close" type="button" data-close="material-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
+    <h2>Почитать за 3 минуты</h2>
+    <div class="material-list">
+      <details class="help-article" open>
+        <summary>Как говорить о недовольстве без обвинений</summary>
+        <p>Начните с факта и своих чувств: вместо «ты никогда не помогаешь» — «я очень устаю, когда посуда остаётся на вечер. Давай поделим это пополам».</p>
+      </details>
+      <details class="help-article">
+        <summary>Зачем паре нужна пауза во время спора</summary>
+        <p>Если пульс зашкаливает, слушать друг друга почти невозможно. Договоритесь о кодовой фразе и возвращайтесь к теме через 20–30 минут.</p>
+      </details>
+      <details class="help-article">
+        <summary>Маленькие ритуалы, которые держат тепло</summary>
+        <p>Короткое объятие при встрече, сообщение днём или совместный чай вечером дают ощущение близости лучше редких больших жестов.</p>
+      </details>
+    </div>
+    <button class="deck-save-button" type="button" id="material-save-card" aria-pressed="false"><span class="i">bookmark_add</span><span>Сохранить в «Мою подборку»</span></button>
+  </div>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

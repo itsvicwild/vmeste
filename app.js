@@ -4,6 +4,17 @@
   const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
   const views = ["home","practices","help"];
 
+  function readJSON(key, fallback){
+    try{
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }catch(error){ return fallback; }
+  }
+  function writeJSON(key, value){
+    try{ localStorage.setItem(key, JSON.stringify(value)); }
+    catch(error){}
+  }
+
   function showView(name){
     if(!views.includes(name)) return;
     views.forEach(view=>{
@@ -21,7 +32,6 @@
     });
     window.scrollTo({top:0,behavior:"smooth"});
   }
-
   $$("[data-nav]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.nav)));
   $$("[data-go]").forEach(button=>button.addEventListener("click",event=>{
     if(button.tagName==="A") event.preventDefault();
@@ -34,38 +44,48 @@
     element.textContent=message;
     element.classList.add("show");
     window.clearTimeout(toastTimer);
-    toastTimer=window.setTimeout(()=>element.classList.remove("show"),2300);
+    toastTimer=window.setTimeout(()=>element.classList.remove("show"),2200);
   }
   $$("[data-toast]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.toast)));
 
-  // Local prototype library: favourites and recently opened.
-  // "program-21" is intentionally excluded from "Моя подборка" and lives standalone in Practices.
+  function copyText(text, successMsg){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>toast(successMsg)).catch(()=>fallbackCopy(text,successMsg));
+    }else{
+      fallbackCopy(text,successMsg);
+    }
+  }
+  function fallbackCopy(text, successMsg){
+    const area=document.createElement("textarea");
+    area.value=text;
+    area.style.position="fixed";
+    area.style.opacity="0";
+    document.body.appendChild(area);
+    area.select();
+    try{document.execCommand("copy");toast(successMsg);}
+    catch(error){toast("Не удалось скопировать");}
+    area.remove();
+  }
+
+  // ===== Library: Favorites & Recent (program-21 strictly excluded) =====
   const NON_COLLECTIBLE_IDS = new Set(["program-21"]);
   const practiceCatalog={
     "program-21":{title:"21 день вместе",type:"Программа",dialog:"program-dialog"},
-    "habit-rituals":{title:"Маленькие ритуалы",type:"Привычка",dialog:"habits-dialog"},
+    "habit-rituals":{title:"Маленькие ритуалы",type:"Привычки",dialog:"habits-dialog"},
     "exercise-listening":{title:"Услышать и понять",type:"Упражнение",dialog:"exercise-dialog"},
-    "quiz-communication":{title:"Как нам удобнее договариваться?",type:"Мини-тест",dialog:"quiz-dialog",quiz:true},
-    "card-deck":{title:"Карточки и вопросы",type:"Колода",dialog:"card-deck-dialog"},
-    "short-materials":{title:"Короткие материалы",type:"Материал",dialog:"material-dialog"},
-    "daily-question":{title:"Вопрос дня",type:"Карточка",dialog:"question-dialog"}
+    "quiz-communication":{title:"Как нам удобнее договариваться?",type:"Мини-тест",dialog:"quiz-dialog",quiz:"communication"},
+    "quiz-support":{title:"Что для нас значит поддержка?",type:"Мини-тест",dialog:"quiz-dialog",quiz:"support"},
+    "card-deck":{title:"Карточки и вопросы",type:"Карточки",dialog:"card-deck-dialog"},
+    "short-materials":{title:"Короткие материалы",type:"Материалы",dialog:"material-dialog"},
+    "daily-question":{title:"Вопрос дня",type:"Вопрос дня",dialog:"question-dialog"}
   };
   function isCollectible(id){
     return Boolean(practiceCatalog[id]) && !NON_COLLECTIBLE_IDS.has(id);
   }
-  function readLocalArray(key){
-    try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(item=>typeof item==="string"):[];}
-    catch(error){return [];}
-  }
-  function writeLocalArray(key,value){
-    try{localStorage.setItem(key,JSON.stringify(value));}
-    catch(error){toast("Браузер не разрешил сохранить подборку на этом устройстве.");}
-  }
-  let favoriteIds=Array.from(new Set(readLocalArray("vmeste:favorites").filter(isCollectible)));
-  let recentIds=Array.from(new Set(readLocalArray("vmeste:recent").filter(isCollectible)));
-  // Persist sanitized list if old entries (like program-21) were present.
-  writeLocalArray("vmeste:favorites",favoriteIds);
-  writeLocalArray("vmeste:recent",recentIds);
+  let favoriteIds=Array.from(new Set((readJSON("vmeste:favorites",[])||[]).filter(id=>typeof id==="string" && isCollectible(id))));
+  let recentIds=Array.from(new Set((readJSON("vmeste:recent",[])||[]).filter(id=>typeof id==="string" && isCollectible(id))));
+  writeJSON("vmeste:favorites",favoriteIds);
+  writeJSON("vmeste:recent",recentIds);
   let collectionTab="favorites";
 
   function syncFavoriteButtons(){
@@ -77,45 +97,49 @@
       button.classList.toggle("is-saved",saved);
       const icon=button.querySelector(".i");
       if(icon) icon.textContent=saved?"bookmark_added":"bookmark_add";
-      button.setAttribute("aria-label",saved?"Убрать из избранного":"Добавить в избранное");
+      button.setAttribute("aria-label",saved?"Убрать из подборки":"Добавить в подборку");
     });
     const count=$("#favorites-total");
     if(count) count.textContent=String(favoriteIds.length);
-    const deckSave=$("#deck-save-card");
-    if(deckSave){
-      const saved=favoriteIds.includes("card-deck");
-      deckSave.setAttribute("aria-pressed",saved?"true":"false");
-      deckSave.classList.toggle("is-saved",saved);
-      deckSave.querySelector(".i").textContent=saved?"bookmark_added":"bookmark_add";
-      deckSave.querySelector("span:last-child").textContent=saved?"В избранном":"Добавить колоду в избранное";
-    }
+    [
+      {el:$("#deck-save-card"),id:"card-deck"},
+      {el:$("#material-save-card"),id:"short-materials"}
+    ].forEach(({el,id})=>{
+      if(!el) return;
+      const saved=favoriteIds.includes(id);
+      el.setAttribute("aria-pressed",saved?"true":"false");
+      el.classList.toggle("is-saved",saved);
+      el.querySelector(".i").textContent=saved?"bookmark_added":"bookmark_add";
+      el.querySelector("span:last-child").textContent=saved?"В «Моей подборке»":"Сохранить в «Мою подборку»";
+    });
   }
   function renderCollection(){
     const list=$("#collection-list");
     if(!list) return;
-    const ids=collectionTab==="favorites"?favoriteIds:recentIds;
+    const ids=(collectionTab==="favorites"?favoriteIds:recentIds).filter(isCollectible);
     list.replaceChildren();
     $("#collection-tab-favorites").classList.toggle("active",collectionTab==="favorites");
     $("#collection-tab-recent").classList.toggle("active",collectionTab==="recent");
     $("#collection-tab-favorites").setAttribute("aria-selected",collectionTab==="favorites"?"true":"false");
     $("#collection-tab-recent").setAttribute("aria-selected",collectionTab==="recent"?"true":"false");
-    const validIds=ids.filter(isCollectible);
-    if(!validIds.length){
+    if(!ids.length){
       const empty=document.createElement("div");
       empty.className="collection-empty";
       const icon=document.createElement("span");
       icon.className="i";
       icon.textContent=collectionTab==="favorites"?"bookmark_border":"history";
       const title=document.createElement("b");
-      title.textContent=collectionTab==="favorites"?"Пока ничего не сохранено":"Здесь появятся недавно открытые материалы";
+      title.textContent=collectionTab==="favorites"?"Пока пусто":"История пока пуста";
       const hint=document.createElement("p");
-      hint.textContent=collectionTab==="favorites"?"Нажмите на значок закладки на карточке практики, чтобы сохранить её здесь.":"Открытые практики и материалы появятся здесь автоматически.";
+      hint.textContent=collectionTab==="favorites"?"Нажмите на закладку на карточке практики, чтобы сохранить её здесь.":"Открытые практики появятся здесь автоматически.";
       empty.append(icon,title,hint);
       list.append(empty);
       return;
     }
-    validIds.forEach(id=>{
+    ids.forEach(id=>{
       const item=practiceCatalog[id];
+      const row=document.createElement("div");
+      row.className="collection-item-row";
       const button=document.createElement("button");
       button.type="button";
       button.className="collection-item";
@@ -132,37 +156,50 @@
       button.append(copy,arrow);
       button.addEventListener("click",()=>{
         $("#collection-dialog").close();
-        if(item.quiz) startQuiz();
+        if(item.quiz) startQuiz(item.quiz);
         else openDialog(item.dialog);
       });
-      list.append(button);
+      row.append(button);
+      if(collectionTab==="favorites"){
+        const removeBtn=document.createElement("button");
+        removeBtn.type="button";
+        removeBtn.className="collection-remove";
+        removeBtn.setAttribute("aria-label","Убрать из подборки");
+        removeBtn.innerHTML='<span class="i tiny">close</span>';
+        removeBtn.addEventListener("click",()=>toggleFavorite(id));
+        row.append(removeBtn);
+      }
+      list.append(row);
     });
   }
   function toggleFavorite(id){
     if(!isCollectible(id)){
-      toast("Эта программа доступна отдельно и не добавляется в «Мою подборку».");
+      toast("Программа «21 день вместе» доступна отдельно.");
       return;
     }
-    favoriteIds=favoriteIds.includes(id)?favoriteIds.filter(item=>item!==id):[id,...favoriteIds];
-    writeLocalArray("vmeste:favorites",favoriteIds);
+    const adding=!favoriteIds.includes(id);
+    favoriteIds=adding?[id,...favoriteIds]:favoriteIds.filter(item=>item!==id);
+    writeJSON("vmeste:favorites",favoriteIds);
     syncFavoriteButtons();
     if($("#collection-dialog")?.open) renderCollection();
-    toast(favoriteIds.includes(id)?"Добавлено в «Мою подборку»":"Убрано из «Моей подборки»");
+    toast(adding?"Добавлено в «Мою подборку»":"Убрано из «Моей подборки»");
   }
   function rememberRecent(id){
     if(!isCollectible(id)) return;
     recentIds=[id,...recentIds.filter(item=>item!==id)].slice(0,12);
-    writeLocalArray("vmeste:recent",recentIds);
+    writeJSON("vmeste:recent",recentIds);
   }
   $$("[data-favorite-item]").forEach(button=>button.addEventListener("click",event=>{
     event.stopPropagation();
     toggleFavorite(button.dataset.favoriteItem);
   }));
+  $("#deck-save-card")?.addEventListener("click",()=>toggleFavorite("card-deck"));
+  $("#material-save-card")?.addEventListener("click",()=>toggleFavorite("short-materials"));
   $$("[data-collection-tab]").forEach(button=>button.addEventListener("click",()=>{
     collectionTab=button.dataset.collectionTab;
     renderCollection();
   }));
-  $("#collection-open").addEventListener("click",()=>{
+  $("#collection-open")?.addEventListener("click",()=>{
     collectionTab="favorites";
     renderCollection();
   });
@@ -171,7 +208,7 @@
   function openDialog(id){
     const dialog=$("#"+id);
     if(dialog && typeof dialog.showModal==="function") dialog.showModal();
-    const entry=Object.entries(practiceCatalog).find(([,item])=>item.dialog===id);
+    const entry=Object.entries(practiceCatalog).find(([,item])=>item.dialog===id && !item.quiz);
     if(entry) rememberRecent(entry[0]);
   }
   $$("[data-open]").forEach(button=>button.addEventListener("click",()=>openDialog(button.dataset.open)));
@@ -183,49 +220,48 @@
     if(event.target===dialog) dialog.close();
   }));
 
-  // Onboarding (welcome flow on first launch, persisted via localStorage).
+  // ===== Onboarding =====
   const ONBOARDING_KEY = "vmeste:onboarding-done";
   const onboardingSteps = [
     {
-      kicker:"ДОБРО ПОЖАЛОВАТЬ",
+      kicker:"ЗНАКОМСТВО",
       title:"Вместе — пространство для двоих",
-      description:"Короткие идеи, упражнения и понятные маршруты поддержки, чтобы беречь отношения и говорить о важном спокойно.",
-      symbol:"♡",
+      description:"Короткие идеи, практики и поддержка, чтобы беречь тепло и спокойно говорить о важном.",
+      ico:"#ico-care",
       theme:"onboarding-theme-welcome",
-      exampleLabel:"3 ПРОСТЫХ РАЗДЕЛА",
+      exampleLabel:"ТРИ РАЗДЕЛА",
       exampleText:"Главное · Практики · Помощь"
     },
     {
       kicker:"РАЗДЕЛ 1 ИЗ 3",
       title:"Главное",
-      description:"Ежедневные предложения и совместные задания на сегодня — всё, что можно сделать вдвоём прямо сейчас.",
-      symbol:"☼",
+      description:"Ежедневные идеи и простые задания на сегодня — чтобы находить время друг для друга.",
+      ico:"#ico-sun",
       theme:"onboarding-theme-home",
-      exampleLabel:"ПРИМЕР НА СЕГОДНЯ",
-      exampleText:"Прогулка 30 минут + вопрос дня для обсуждения"
+      exampleLabel:"НАПРИМЕР",
+      exampleText:"Прогулка 30 минут + вопрос дня"
     },
     {
       kicker:"РАЗДЕЛ 2 ИЗ 3",
       title:"Практики",
-      description:"Упражнения, темы для разговора, карточки, мини-тесты и отдельная программа «21 день вместе».",
-      symbol:"✳",
+      description:"Упражнения, темы для разговора, карточки, мини-тесты и программа «21 день вместе».",
+      ico:"#ico-cards",
       theme:"onboarding-theme-practices",
-      exampleLabel:"ПРИМЕР ТЕМЫ",
-      exampleText:"«Как нам удобнее распределять повседневные дела?»"
+      exampleLabel:"НАПРИМЕР",
+      exampleText:"«Какие дела даются тебе тяжелее всего?»"
     },
     {
       kicker:"РАЗДЕЛ 3 ИЗ 3",
       title:"Помощь",
-      description:"Понятные разборы сложных ситуаций, проверенные материалы и отдельный блок экстренной поддержки «Дом небезопасен».",
-      symbol:"♥",
+      description:"Пошаговые разборы сложных ситуаций, материалы и отдельный блок «Дом небезопасен».",
+      ico:"#ico-shield",
       theme:"onboarding-theme-help",
-      exampleLabel:"МАРШРУТ ПОМОЩИ",
+      exampleLabel:"МАРШРУТ",
       exampleText:"Ситуация → шаги → материалы → специалист"
     }
   ];
   let onboardingIndex=0;
   const onboardingDialog=$("#onboarding-dialog");
-
   function renderOnboarding(){
     const step=onboardingSteps[onboardingIndex];
     const dots=$("#onboarding-dots");
@@ -236,8 +272,9 @@
       dots.append(dot);
     });
     const visual=$("#onboarding-visual");
-    visual.textContent=step.symbol;
     visual.className="onboarding-visual "+step.theme;
+    const useEl=$("#onboarding-svg use");
+    if(useEl) useEl.setAttribute("href",step.ico);
     $("#onboarding-kicker").textContent=step.kicker;
     $("#onboarding-title").textContent=step.title;
     $("#onboarding-description").textContent=step.description;
@@ -249,12 +286,10 @@
     exText.textContent=step.exampleText;
     example.append(exLabel,exText);
     const prevBtn=$("#onboarding-prev");
-    prevBtn.disabled=onboardingIndex===0;
     prevBtn.style.visibility=onboardingIndex===0?"hidden":"visible";
-    const nextBtn=$("#onboarding-next");
-    nextBtn.innerHTML=onboardingIndex===onboardingSteps.length-1
-      ?"Начать <span class=\"i tiny\">check</span>"
-      :"Далее <span class=\"i tiny\">arrow_forward</span>";
+    $("#onboarding-next").innerHTML=onboardingIndex===onboardingSteps.length-1
+      ?'Начать <span class="i tiny">check</span>'
+      :'Далее <span class="i tiny">arrow_forward</span>';
   }
   function completeOnboarding(){
     try{localStorage.setItem(ONBOARDING_KEY,"1");}catch(error){}
@@ -265,214 +300,111 @@
     renderOnboarding();
     if(onboardingDialog && typeof onboardingDialog.showModal==="function") onboardingDialog.showModal();
   }
-  $("#onboarding-prev")?.addEventListener("click",()=>{
-    if(onboardingIndex>0){onboardingIndex--;renderOnboarding();}
-  });
-  $("#onboarding-next")?.addEventListener("click",()=>{
-    if(onboardingIndex<onboardingSteps.length-1){onboardingIndex++;renderOnboarding();}
-    else completeOnboarding();
-  });
+  $("#onboarding-prev")?.addEventListener("click",()=>{if(onboardingIndex>0){onboardingIndex--;renderOnboarding();}});
+  $("#onboarding-next")?.addEventListener("click",()=>{if(onboardingIndex<onboardingSteps.length-1){onboardingIndex++;renderOnboarding();}else completeOnboarding();});
   $("#onboarding-skip")?.addEventListener("click",completeOnboarding);
   $("#onboarding-replay")?.addEventListener("click",()=>openOnboarding(0));
-  onboardingDialog?.addEventListener("cancel",()=>{
-    try{localStorage.setItem(ONBOARDING_KEY,"1");}catch(error){}
-  });
+  onboardingDialog?.addEventListener("cancel",()=>{try{localStorage.setItem(ONBOARDING_KEY,"1");}catch(error){}});
 
-  // Search prototype: local keyword matching with a small Russian synonym dictionary.
-  const searchFab = $("#search-fab");
-  const searchDialog = $("#search-dialog");
-  const searchInput = $("#smart-search-input");
-  const searchForm = $("#smart-search-form");
-  const searchResultsContainer = $("#smart-search-results");
-  let lastSearchResults = [];
-
-  const searchResources = [
-    {title:"Программа «21 день вместе»",type:"Программа",description:"Небольшие последовательные шаги, чтобы уделять больше внимания отношениям.",keywords:"21 день вместе программа начать сначала сблизиться стать ближе забота внимание совместные привычки",icon:"calendar_month",action:{view:"practices",dialog:"program-dialog"}},
-    {title:"Маленькие ритуалы",type:"Практика",description:"Простые ежедневные привычки и знаки внимания для двоих.",keywords:"ритуалы привычки внимание забота нежность близость тепло отдалились одиноко одиночество время вместе",icon:"auto_awesome",action:{view:"practices",dialog:"habits-dialog"}},
-    {title:"Услышать и понять",type:"Упражнение",description:"Совместное упражнение, если трудно слушать друг друга и спокойно говорить о важном.",keywords:"общение разговор поговорить говорить слушать слышать слышит непонимание не слышит партнер партнёр ссоры спор конфликт разногласия",icon:"forum",action:{view:"practices",dialog:"exercise-dialog"}},
-    {title:"Как нам удобнее договариваться?",type:"Мини-тест",description:"Небольшой тест, который поможет начать разговор о совместных решениях.",keywords:"договориться договариваться общение разговор спор планы решения вместе",icon:"quiz",action:{view:"practices",quiz:true}},
-    {title:"Карточки и вопросы",type:"Колода",description:"Открывайте короткие карточки по одной и сохраняйте понравившиеся.",keywords:"карточки карточка колода вопрос вопросы идея для двоих разговор случайная карточка",icon:"style",action:{view:"practices",dialog:"card-deck-dialog"}},
-    {title:"Короткие материалы",type:"Материалы",description:"Подборка коротких образовательных материалов и связанных практик.",keywords:"материал статья чтение узнать разобраться объяснение информация советы",icon:"menu_book",action:{view:"practices",dialog:"material-dialog"}},
-    {title:"Быт и обязанности",type:"Тема для разговора",description:"Обсудить домашние дела, нагрузку и распределение ответственности.",keywords:"быт домашние дела дом уборка готовка посуда обязанности нагрузка усталость распределение справедливость",icon:"home",action:{view:"practices",topic:"Быт и обязанности"}},
-    {title:"Деньги и бюджет",type:"Тема для разговора",description:"Поговорить об общих расходах, личных деньгах и семейном бюджете.",keywords:"деньги денег денежный финансы финансовые бюджет расходы траты долги доходы покупки жилье жильё выплаты",icon:"payments",action:{view:"practices",topic:"Деньги и бюджет"}},
-    {title:"Личные границы",type:"Тема для разговора",description:"Обсудить личное пространство, время для себя и взаимное уважение.",keywords:"границы личное пространство свобода отдельное время для себя давление контроль уважение",icon:"person_raised_hand",action:{view:"practices",topic:"Личные границы"}},
-    {title:"Родственники",type:"Тема для разговора",description:"Найти общий подход к общению с родителями и другими близкими.",keywords:"родственники родствен родные мама папа родители свекровь теща тёща визиты границы",icon:"family_restroom",action:{view:"practices",topic:"Родственники"}},
-    {title:"Общение и разногласия",type:"Тема для разговора",description:"Подготовиться к сложному разговору и обсудить повторяющиеся конфликты.",keywords:"общение коммуникация ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида разговор",icon:"forum",action:{view:"practices",topic:"Общение и разногласия"}},
-    {title:"Совместные планы",type:"Тема для разговора",description:"Обсудить общие цели, ожидания и то, чего хочется в будущем.",keywords:"планы будущее цели мечты отпуск отдых поездка вместе семья",icon:"event",action:{view:"practices",topic:"Совместные планы"}},
-    {title:"Не удаётся распределить бытовую нагрузку",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"быт дом дела обязанности уборка готовка посуда нагрузка усталость ссоры",icon:"menu_book",action:{view:"help",issue:"Не удаётся распределить бытовую нагрузку"}},
-    {title:"Финансы, жильё и льготы",type:"Помощь",description:"Материалы и маршрут к специалисту по социальной работе в Санкт-Петербурге.",keywords:"деньги денег финансы бюджет расходы траты жилье жильё выплаты льготы пособия долги доходы помощь поддержка",icon:"support",action:{view:"help",issue:"Финансы, жильё и льготы"}},
-    {title:"Конфликты и непонимание",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"ссоры ссоримся ругаемся спор конфликт скандал разногласия непонимание обида общение разговор",icon:"favorite",action:{view:"help",issue:"Конфликты и непонимание"}},
-    {title:"Отношения с родственниками и личные границы",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"родственники родители родствен мама папа свекровь теща тёща границы давление",icon:"family_restroom",action:{view:"help",issue:"Отношения с родственниками и личные границы"}},
-    {title:"Семье нужна социальная поддержка",type:"Помощь",description:"Материалы и маршрут к специалисту по социальной работе в Санкт-Петербурге.",keywords:"ребенок ребёнок рождения малыш декрет родительство усталость нагрузка уход обязанности помощь социальная поддержка",icon:"child_care",action:{view:"help",issue:"Семье нужна социальная поддержка"}},
-    {title:"Тревога и эмоционально тяжело",type:"Помощь",description:"Материалы и маршрут к психологу в Санкт-Петербурге.",keywords:"психолог тревога тревожно беспокойство стресс эмоционально тяжело одиночество специалист консультация",icon:"psychology",action:{view:"help",issue:"Тревога и эмоционально тяжело"}},
-    {title:"Дом небезопасен",type:"Экстренная поддержка",description:"Контакты 112, линии поддержки и кризисный маршрут в Санкт-Петербурге.",keywords:"срочно опасность опасно страшно боюсь насилие угрозы угроза бьют кризис безопасность экстренная помощь 112 телефон доверия",icon:"shield",action:{view:"help",issue:"Небезопасная ситуация дома"}}
-  ];
-
-  const searchSynonymGroups = [
-    ["деньги","денег","денежный","финансы","финансовые","бюджет","расходы","траты","долги","доходы","платежи"],
-    ["быт","домашние","дом","обязанности","уборка","готовка","посуду","дела","нагрузка","усталость"],
-    ["ссоры","ссоримся","ругаемся","ругаться","спор","конфликт","скандал","разногласия","непонимание","обида"],
-    ["общение","разговор","поговорить","говорить","диалог","обсудить"],
-    ["слушать","слышать","слышит","выслушать","услышать"],
-    ["границы","пространство","личное","давление","контроль","уважение"],
-    ["родственники","родители","родные","мама","папа","свекровь","теща","тёща"],
-    ["ребенок","ребёнок","рождения","малыш","декрет","родительство","уход"],
-    ["психолог","специалист","консультация","семейный"],
-    ["помощь","поддержка","помогите","обратиться","служба","центр"],
-    ["опасность","опасно","насилие","угрозы","угроза","бьют","страшно","боюсь","кризис","безопасность","экстренно","срочно"],
-    ["близость","отдалились","внимание","одиноко","одиночество","тепло","забота","нежность"],
-    ["планы","будущее","цели","мечты","отпуск","отдых","поездка"]
-  ];
-  const searchStopWords = new Set(["как","что","это","мы","вы","я","мне","нам","мой","моя","наш","наша","и","а","но","или","из","за","по","в","во","на","у","от","для","с","со","к","ко","не","ни","ли","же","бы","то","так","очень","постоянно","все","всё","один","одна","друг","друга","другом","партнер","партнёр","партнера","партнёра","можем","можно","нужно","хочу","хотим","договориться","дома","есть","часто","всегда","иногда"]);
-
-  function normalizeSearchText(value){
-    return String(value || "").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
-  }
-  function searchGroupForToken(token){
-    const prefix=token.slice(0,Math.min(4,token.length));
-    return searchSynonymGroups.find(group=>group.some(term=>{
-      const normalized=normalizeSearchText(term);
-      const termPrefix=normalized.slice(0,Math.min(4,normalized.length));
-      return normalized===token || (token.length>=4 && normalized.startsWith(prefix)) || (normalized.length>=4 && token.startsWith(termPrefix));
-    }));
-  }
-  function scoreSearchResource(resource, query, tokens){
-    const title=normalizeSearchText(resource.title);
-    const corpus=normalizeSearchText([resource.title,resource.description,resource.keywords,resource.type].join(" "));
-    const titleWords=new Set(title.split(" "));
-    const corpusWords=new Set(corpus.split(" "));
-    let score=0;
-    if(query.length>=4 && query.split(" ").filter(word=>!searchStopWords.has(word)).every(word=>corpusWords.has(word))) score+=6;
-    tokens.forEach(token=>{
-      const group=searchGroupForToken(token);
-      const terms=(group || [token]).map(normalizeSearchText);
-      const matchedTerms=terms.filter(term=>corpusWords.has(term));
-      if(matchedTerms.length){
-        score+=matchedTerms.some(term=>titleWords.has(term)) || titleWords.has(token) ? 4 : 2;
-      }
-    });
-    return score;
-  }
-  function renderSearchEmpty(message, detail){
-    searchResultsContainer.replaceChildren();
-    const empty=document.createElement("div");
-    empty.className="search-empty";
-    const icon=document.createElement("span");
-    icon.className="i";
-    icon.textContent="travel_explore";
-    const title=document.createElement("p");
-    title.textContent=message;
-    const hint=document.createElement("small");
-    hint.textContent=detail;
-    empty.append(icon,title,hint);
-    searchResultsContainer.append(empty);
-  }
-  function renderSearchResults(rawQuery){
-    const query=normalizeSearchText(rawQuery);
-    if(!query){
-      lastSearchResults=[];
-      renderSearchEmpty("Опишите ситуацию своими словами.","Например: «не можем договориться о деньгах»");
-      return;
-    }
-    const tokens=query.split(" ").filter(token=>token.length>2 && !searchStopWords.has(token));
-    const ranked=searchResources.map(resource=>({resource,score:scoreSearchResource(resource,query,tokens)}))
-      .filter(item=>item.score>0)
-      .sort((a,b)=>b.score-a.score)
-      .slice(0,6);
-    lastSearchResults=ranked.map(item=>item.resource);
-    if(!lastSearchResults.length){
-      renderSearchEmpty("Пока ничего не нашлось.","Попробуйте описать ситуацию другими словами.");
-      return;
-    }
-    searchResultsContainer.replaceChildren();
-    lastSearchResults.forEach((resource,index)=>{
-      const button=document.createElement("button");
-      button.type="button";
-      button.className="search-result";
-      button.dataset.searchIndex=String(index);
-      const iconBox=document.createElement("span");
-      iconBox.className="search-result-icon";
-      const icon=document.createElement("span");
-      icon.className="i";
-      icon.textContent=resource.icon;
-      iconBox.append(icon);
-      const copy=document.createElement("span");
-      copy.className="search-result-copy";
-      const type=document.createElement("span");
-      type.className="search-result-type";
-      type.textContent=resource.type;
-      const title=document.createElement("span");
-      title.className="search-result-title";
-      title.textContent=resource.title;
-      const description=document.createElement("span");
-      description.className="search-result-description";
-      description.textContent=resource.description;
-      copy.append(type,title,description);
-      const arrow=document.createElement("span");
-      arrow.className="i search-result-arrow";
-      arrow.textContent="chevron_right";
-      button.append(iconBox,copy,arrow);
-      searchResultsContainer.append(button);
-    });
-  }
-  function openSearchResource(resource){
-    const action=resource.action || {};
-    if(action.view) showView(action.view);
-    if(action.topic) openTopicPrompt(action.topic);
-    if(action.issue) renderHelpArticles(action.issue);
-    if(action.dialog) openDialog(action.dialog);
-    if(action.quiz) startQuiz();
-  }
-  searchFab.addEventListener("click",()=>{
-    openDialog("search-dialog");
-    searchInput.focus();
-  });
-  searchInput.addEventListener("input",()=>renderSearchResults(searchInput.value));
-  searchForm.addEventListener("submit",event=>{
-    event.preventDefault();
-    renderSearchResults(searchInput.value);
-  });
-  searchResultsContainer.addEventListener("click",event=>{
-    const button=event.target.closest("button[data-search-index]");
-    if(!button) return;
-    const resource=lastSearchResults[Number(button.dataset.searchIndex)];
-    if(!resource) return;
-    searchDialog.close();
-    openSearchResource(resource);
-  });
-  searchDialog.addEventListener("close",()=>{
-    searchInput.value="";
-    lastSearchResults=[];
-    renderSearchEmpty("Опишите ситуацию своими словами.","Например: «не можем договориться о деньгах»");
-    searchFab.focus();
-  });
-
-  // Daily tasks + discussion question unified inside "Задания на сегодня".
+  // ===== Unified "Задания на сегодня" + persisted daily question =====
   const taskChecks=$$(".today-check");
-  let dailyQuestionAnswered=false;
+  let savedTasks=readJSON("vmeste:today-tasks",{});
+  if(!savedTasks || typeof savedTasks!=="object") savedTasks={};
+  taskChecks.forEach(input=>{
+    if(savedTasks[input.dataset.taskId]) input.checked=true;
+  });
+  let savedDailyQ=readJSON("vmeste:daily-question",{mine:"",partner:"",answered:false});
+  if(!savedDailyQ || typeof savedDailyQ!=="object") savedDailyQ={mine:"",partner:"",answered:false};
+
   function updateToday(){
     const total=taskChecks.length+1;
-    const count=taskChecks.filter(input=>input.checked).length+(dailyQuestionAnswered?1:0);
+    const count=taskChecks.filter(input=>input.checked).length+(savedDailyQ.answered?1:0);
     $("#today-count").textContent=count+"/"+total;
     $("#today-ring").style.setProperty("--progress",(count/total*360)+"deg");
+    const doneAll=count===total;
+    $("#today-celebration").hidden=!doneAll;
+    $("#today-subtitle").textContent=doneAll?"Сегодня всё получилось":"Три коротких дела и вопрос для разговора";
     const qRow=$("#today-question-row");
     const qBadge=$("#today-question-badge");
+    const qHint=$("#today-question-hint");
     const qBtn=$("#today-question-btn");
-    if(qRow) qRow.classList.toggle("is-answered",dailyQuestionAnswered);
-    if(qBadge) qBadge.textContent=dailyQuestionAnswered?"Вопрос дня · отвечено":"Вопрос дня";
-    if(qBtn) qBtn.innerHTML=dailyQuestionAnswered
-      ?"Вернуться к вопросу <span class=\"i tiny\">arrow_forward</span>"
-      :"Ответить на вопрос <span class=\"i tiny\">arrow_forward</span>";
-    if(count===total) toast("Все задания на сегодня выполнены — отличный шаг!");
+    if(qRow) qRow.classList.toggle("is-answered",Boolean(savedDailyQ.answered));
+    if(qBadge) qBadge.textContent=savedDailyQ.answered?"Вопрос дня · отвечено":"Вопрос дня";
+    if(qHint) qHint.textContent=savedDailyQ.answered?"Ваш ответ сохранён на этом устройстве.":"Личные заметки — делитесь, когда захотите.";
+    if(qBtn) qBtn.innerHTML=savedDailyQ.answered
+      ?'Посмотреть ответ <span class="i tiny">arrow_forward</span>'
+      :'Ответить <span class="i tiny">arrow_forward</span>';
   }
-  taskChecks.forEach(input=>input.addEventListener("change",updateToday));
+  taskChecks.forEach(input=>input.addEventListener("change",()=>{
+    savedTasks[input.dataset.taskId]=input.checked;
+    writeJSON("vmeste:today-tasks",savedTasks);
+    updateToday();
+    const count=taskChecks.filter(i=>i.checked).length+(savedDailyQ.answered?1:0);
+    if(count===taskChecks.length+1) toast("Все задания на сегодня выполнены ♥");
+  }));
 
-  // Story cards use placeholder copy pending expert review.
+  function showDailyQuestionView(){
+    if(savedDailyQ.answered && savedDailyQ.mine){
+      $("#answer-my-step").hidden=true;
+      $("#answer-partner-step").hidden=true;
+      $("#answer-complete-step").hidden=false;
+      $("#answer-step-dot-1").classList.add("active");
+      $("#answer-step-dot-2").classList.toggle("active",Boolean(savedDailyQ.partner));
+      $("#answer-complete-title").textContent=savedDailyQ.partner?"Оба ответа сохранены":"Ваш ответ сохранён";
+      $("#answer-complete-description").textContent=savedDailyQ.partner?"Можно сравнить и обсудить в спокойный момент.":"Можно пригласить партнёра ответить позже.";
+      $("#daily-my-answer-preview").textContent=savedDailyQ.mine;
+      $("#daily-partner-preview-card").hidden=!savedDailyQ.partner;
+      $("#daily-partner-answer-preview").textContent=savedDailyQ.partner||"";
+    }else{
+      $("#daily-answer").value=savedDailyQ.mine||"";
+      $("#partner-daily-answer").value=savedDailyQ.partner||"";
+      $("#answer-my-step").hidden=false;
+      $("#answer-partner-step").hidden=true;
+      $("#answer-complete-step").hidden=true;
+      $("#answer-step-dot-1").classList.add("active");
+      $("#answer-step-dot-2").classList.remove("active");
+    }
+  }
+  $("#today-question-btn")?.addEventListener("click",showDailyQuestionView);
+  $("#save-my-daily-answer")?.addEventListener("click",()=>{
+    const mine=$("#daily-answer").value.trim();
+    if(!mine){toast("Напишите пару слов");return;}
+    savedDailyQ.mine=mine;
+    $("#answer-my-step").hidden=true;
+    $("#answer-partner-step").hidden=false;
+    $("#answer-step-dot-2").classList.add("active");
+    $("#partner-daily-answer").focus();
+  });
+  $("#keep-own-daily-answer")?.addEventListener("click",()=>{
+    if(!savedDailyQ.mine) return;
+    savedDailyQ.partner="";
+    savedDailyQ.answered=true;
+    writeJSON("vmeste:daily-question",savedDailyQ);
+    showDailyQuestionView();
+    updateToday();
+    toast("Ответ сохранён");
+  });
+  $("#save-both-daily-answers")?.addEventListener("click",()=>{
+    const partner=$("#partner-daily-answer").value.trim();
+    if(!partner){toast("Добавьте ответ партнёра или сохраните свой");return;}
+    savedDailyQ.partner=partner;
+    savedDailyQ.answered=true;
+    writeJSON("vmeste:daily-question",savedDailyQ);
+    showDailyQuestionView();
+    updateToday();
+    toast("Оба ответа сохранены ♥");
+  });
+  $("#edit-daily-answer")?.addEventListener("click",()=>{
+    savedDailyQ.answered=false;
+    showDailyQuestionView();
+  });
+
+  // ===== Stories with swipe & working action CTA =====
   const stories=[
-    {kind:"ИДЕЯ ДЛЯ ДВОИХ",title:"Маленькие знаки заботы",text:"В этом формате появятся короткие идеи, которые можно попробовать в повседневной жизни. Конкретный совет будет добавлен после экспертной проверки.",symbol:"♡",theme:"story-feature"},
-    {kind:"СОВЕТ СПЕЦИАЛИСТА",title:"Слышать друг друга",text:"Здесь будет короткая карточка с рекомендацией семейного психолога, авторством и ссылкой на подробный материал.",symbol:"✳",theme:"story-lilac"},
-    {kind:"ПОПРОБУЙТЕ ВМЕСТЕ",title:"Время только для нас",text:"В этом формате разместим небольшое совместное упражнение с понятной продолжительностью и инструкцией.",symbol:"☼",theme:"story-peach"},
-    {kind:"МЫСЛЬ ДНЯ",title:"Бережные границы",text:"Здесь будет мысль или цитата о взаимном уважении. Источник и авторство будут указаны в карточке.",symbol:"❋",theme:"story-green"}
+    {kind:"ИДЕЯ · 1 МИН",title:"Маленькие знаки заботы",text:"Спросите сегодня, как прошёл день, и отложите телефон на 5 минут. Такие короткие сигналы «я рядом» работают сильнее редких больших жестов.",ico:"#ico-care",theme:"story-feature",ctaLabel:"Открыть «Маленькие ритуалы»",ctaAction:()=>openDialog("habits-dialog")},
+    {kind:"СОВЕТ",title:"Слышать друг друга",text:"Когда партнёр делится переживанием, сначала уточните: «Тебе сейчас важнее выговориться или подумать над решением?» — это снимает половину споров.",ico:"#ico-listen",theme:"story-lilac",ctaLabel:"Попробовать упражнение",ctaAction:()=>openDialog("exercise-dialog")},
+    {kind:"ПРАКТИКА",title:"Время только для нас",text:"Выберите 15 минут вечером на прогулку или чай вдвоём — без новостей, рабочих чатов и списков дел.",ico:"#ico-sun",theme:"story-peach",ctaLabel:"Выбрать тему разговора",ctaAction:()=>{showView("practices");openTopicPrompt("Совместные планы");}},
+    {kind:"МЫСЛЬ ДНЯ",title:"Бережные границы",text:"Просить паузу или личное время — не отдаление, а способ вернуться к разговору спокойным и внимательным.",ico:"#ico-leaf",theme:"story-green",ctaLabel:"Вопросы о границах",ctaAction:()=>{showView("practices");openTopicPrompt("Личные границы");}}
   ];
   let storyIndex=0;
   function renderStory(){
@@ -480,13 +412,24 @@
     $("#story-kind").textContent=story.kind;
     $("#story-heading").textContent=story.title;
     $("#story-description").textContent=story.text;
-    $("#story-illustration").textContent=story.symbol;
+    const useEl=$("#story-svg use");
+    if(useEl) useEl.setAttribute("href",story.ico);
     $("#story-modal-surface").className="story-modal-surface "+story.theme;
     $("#story-progress-bar").style.width=((storyIndex+1)/stories.length*100)+"%";
     $("#story-prev").disabled=storyIndex===0;
-    $("#story-prev").style.opacity=storyIndex===0?".45":"1";
-    $("#story-next").innerHTML=storyIndex===stories.length-1 ? "Готово" : "Дальше <span class=\"i tiny\">arrow_forward</span>";
+    $("#story-prev").style.opacity=storyIndex===0?".4":"1";
+    $("#story-next").innerHTML=storyIndex===stories.length-1 ? "Готово" : 'Дальше <span class="i tiny">arrow_forward</span>';
+    const cta=$("#story-cta");
+    if(cta){
+      cta.hidden=!story.ctaLabel;
+      cta.textContent=story.ctaLabel||"";
+    }
   }
+  $("#story-cta")?.addEventListener("click",()=>{
+    const story=stories[storyIndex];
+    $("#story-dialog").close();
+    if(story && story.ctaAction) story.ctaAction();
+  });
   $$("[data-story]").forEach(button=>button.addEventListener("click",()=>{
     storyIndex=Number(button.dataset.story)||0;
     renderStory();
@@ -497,8 +440,20 @@
     else $("#story-dialog").close();
   });
   $("#story-prev").addEventListener("click",()=>{if(storyIndex>0){storyIndex--;renderStory();}});
+  // Touch swipe on story dialog
+  let storyTouchX=null;
+  $("#story-modal-surface")?.addEventListener("touchstart",e=>{storyTouchX=e.changedTouches[0].clientX;},{passive:true});
+  $("#story-modal-surface")?.addEventListener("touchend",e=>{
+    if(storyTouchX===null) return;
+    const dx=e.changedTouches[0].clientX-storyTouchX;
+    storyTouchX=null;
+    if(Math.abs(dx)>45){
+      if(dx<0 && storyIndex<stories.length-1){storyIndex++;renderStory();}
+      else if(dx>0 && storyIndex>0){storyIndex--;renderStory();}
+    }
+  },{passive:true});
 
-  // Practice filters.
+  // ===== Practice filters =====
   $$(".filter-chip").forEach(button=>button.addEventListener("click",()=>{
     $$(".filter-chip").forEach(chip=>{
       const active=chip===button;
@@ -509,141 +464,361 @@
     $$(".practice-item").forEach(card=>{card.hidden=category!=="all" && card.dataset.category!==category;});
   }));
 
-  // A short, non-diagnostic demo questionnaire. It creates a discussion prompt, not a score.
-  const quizQuestions=[
-    {question:"Как вам удобнее обсуждать общие планы?",options:["Заранее выделить время и всё обсудить","Обсуждать по мере появления вопросов","Сначала записать идеи, а потом вернуться к ним"]},
-    {question:"Как вам комфортнее напоминать друг другу о договорённости?",options:["Спокойно сказать лично","Написать короткое сообщение","Заранее договориться о напоминании"]},
-    {question:"С чего проще начать разговор о сложной теме?",options:["С конкретной ситуации","С того, что каждый чувствует","С вопроса о том, чего хочется достичь вместе"]}
+  // ===== 21 days interactive grid (excluded from Моя подборка) =====
+  const programSteps=[
+    {title:"Поблагодарить за мелочь",text:"Скажите сегодня спасибо за одно простое действие, которое обычно остаётся незамеченным."},
+    {title:"15 минут без экранов",text:"Уберите телефоны в другую комнату и просто побудьте рядом."},
+    {title:"Вспомнить хорошее",text:"Поделитесь одним моментом недели, когда рядом было особенно тепло."},
+    {title:"Спросить об усталости",text:"Узнайте, что сегодня больше всего вымотало партнёра, и просто выслушайте."},
+    {title:"Маленький сюрприз",text:"Принесите любимый напиток или оставьте короткую записку."},
+    {title:"Прогулка без цели",text:"Пройдитесь 20 минут новым маршрутом, не обсуждая быт."},
+    {title:"Недельный чек-ин",text:"Что на этой неделе получилось классно, а что хочется упростить?"}
   ];
+  let completedDays=new Set((readJSON("vmeste:program-days-list",[])||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=21));
+  // Backward compat with older numeric counter
+  const legacyCount=Number(localStorage.getItem("vmeste:program-days")||0);
+  if(!completedDays.size && legacyCount>0){
+    for(let i=1;i<=Math.min(21,legacyCount);i++) completedDays.add(i);
+    writeJSON("vmeste:program-days-list",Array.from(completedDays));
+  }
+  let selectedProgramDay=1;
+  for(let i=1;i<=21;i++){if(!completedDays.has(i)){selectedProgramDay=i;break;}}
+
+  function renderProgram(){
+    const count=completedDays.size;
+    const percent=Math.round(count/21*100);
+    $("#program-progress-label").textContent="Пройдено "+count+" из 21";
+    $("#program-progress-percent").textContent=percent+"%";
+    $("#program-progress-bar").style.width=percent+"%";
+    $("#program-next-step-label").textContent=count>=21?"Вы прошли всю программу!":"Выберите любой день и отмечайте в своём темпе.";
+    const homeProgress=$("#program-home-progress");
+    if(homeProgress) homeProgress.textContent=count?("Пройдено "+count+" из 21"):"";
+
+    const grid=$("#program-day-grid");
+    grid.replaceChildren();
+    for(let d=1;d<=21;d++){
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="program-day-cell"+(completedDays.has(d)?" is-done":"")+(d===selectedProgramDay?" is-selected":"");
+      btn.textContent=completedDays.has(d)?"✓":String(d);
+      btn.setAttribute("aria-label","День "+d+(completedDays.has(d)?" (выполнен)":""));
+      btn.addEventListener("click",()=>{selectedProgramDay=d;renderProgram();});
+      grid.append(btn);
+    }
+    const step=programSteps[(selectedProgramDay-1)%programSteps.length];
+    $("#program-step-kicker").textContent="ДЕНЬ "+selectedProgramDay+(completedDays.has(selectedProgramDay)?" · ВЫПОЛНЕНО":"");
+    $("#program-step-title").textContent=step.title;
+    $("#program-step-text").textContent=step.text;
+    const toggleBtn=$("#program-toggle-day");
+    toggleBtn.textContent=completedDays.has(selectedProgramDay)?"Снять отметку":"Отметить выполненным";
+  }
+  $("#program-toggle-day")?.addEventListener("click",()=>{
+    if(completedDays.has(selectedProgramDay)){
+      completedDays.delete(selectedProgramDay);
+      toast("Отметка снята");
+    }else{
+      completedDays.add(selectedProgramDay);
+      toast("День "+selectedProgramDay+" выполнен ♥");
+      if(selectedProgramDay<21 && !completedDays.has(selectedProgramDay+1)) selectedProgramDay++;
+    }
+    writeJSON("vmeste:program-days-list",Array.from(completedDays).sort((a,b)=>a-b));
+    renderProgram();
+  });
+  $("#program-reset-progress")?.addEventListener("click",()=>{
+    completedDays.clear();
+    selectedProgramDay=1;
+    writeJSON("vmeste:program-days-list",[]);
+    try{localStorage.removeItem("vmeste:program-days");}catch(error){}
+    renderProgram();
+    toast("Прогресс сброшен");
+  });
+  renderProgram();
+
+  // ===== Habits persisted checklist =====
+  const habitChecks=$$(".habit-check");
+  let savedHabits=readJSON("vmeste:habits",{});
+  if(!savedHabits || typeof savedHabits!=="object") savedHabits={};
+  function updateHabitsLabel(){
+    const done=habitChecks.filter(i=>i.checked).length;
+    $("#habits-progress-label").textContent="Отмечено "+done+" из "+habitChecks.length+" на этой неделе";
+  }
+  habitChecks.forEach(input=>{
+    if(savedHabits[input.dataset.habitId]) input.checked=true;
+    input.addEventListener("change",()=>{
+      savedHabits[input.dataset.habitId]=input.checked;
+      writeJSON("vmeste:habits",savedHabits);
+      updateHabitsLabel();
+      if(habitChecks.every(i=>i.checked)) toast("Все ритуалы недели отмечены ♥");
+    });
+  });
+  updateHabitsLabel();
+
+  // ===== Exercise timer & completion =====
+  let timerSeconds=120;
+  let timerId=null;
+  function renderTimer(){
+    const m=String(Math.floor(timerSeconds/60)).padStart(2,"0");
+    const s=String(timerSeconds%60).padStart(2,"0");
+    $("#exercise-timer-display").textContent=m+":"+s;
+    $("#exercise-timer-toggle").textContent=timerId?"Пауза":"Запустить";
+  }
+  function stopTimer(){if(timerId){window.clearInterval(timerId);timerId=null;}renderTimer();}
+  $("#exercise-timer-toggle")?.addEventListener("click",()=>{
+    if(timerId){stopTimer();return;}
+    if(timerSeconds<=0) timerSeconds=120;
+    timerId=window.setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds<=0){timerSeconds=0;stopTimer();toast("Время! Поменяйтесь ролями");}
+      else renderTimer();
+    },1000);
+    renderTimer();
+  });
+  $("#exercise-timer-reset")?.addEventListener("click",()=>{stopTimer();timerSeconds=120;renderTimer();});
+  $("#exercise-dialog")?.addEventListener("close",stopTimer);
+  let exerciseDone=localStorage.getItem("vmeste:exercise-done")==="1";
+  function syncExerciseDone(){
+    const btn=$("#exercise-mark-done");
+    if(btn) btn.textContent=exerciseDone?"Выполнено ✓":"Отметить выполненным";
+  }
+  $("#exercise-mark-done")?.addEventListener("click",()=>{
+    exerciseDone=!exerciseDone;
+    try{localStorage.setItem("vmeste:exercise-done",exerciseDone?"1":"0");}catch(error){}
+    syncExerciseDone();
+    toast(exerciseDone?"Упражнение выполнено ♥":"Отметка снята");
+  });
+  syncExerciseDone();
+  renderTimer();
+
+  // ===== Dual Working Mini-Quizzes with real result takeaways =====
+  const quizSets={
+    communication:{
+      kicker:"МИНИ-ТЕСТ · ОБЩЕНИЕ",
+      questions:[
+        {q:"Как вам удобнее обсуждать общие планы?",opts:[{t:"Заранее выделить спокойное время",k:"plan"},{t:"Обсуждать по ходу дела",k:"flow"},{t:"Сначала записать идеи, потом сверить",k:"calm"}]},
+        {q:"Как комфортнее напоминать о договорённости?",opts:[{t:"Спокойно сказать лично",k:"flow"},{t:"Короткое сообщение",k:"calm"},{t:"Общий календарь или список",k:"plan"}]},
+        {q:"С чего проще начать сложный разговор?",opts:[{t:"С фактов и конкретной задачи",k:"plan"},{t:"С того, что я сейчас чувствую",k:"flow"},{t:"С паузы, чтобы собраться с мыслями",k:"calm"}]}
+      ],
+      results:{
+        plan:{title:"Структура и ясность",lead:"Вам спокойнее, когда есть понятные договорённости и время, выделенное заранее.",tip:"Попробуйте раз в неделю 15-минутное планирование за чаем."},
+        flow:{title:"Живой контакт",lead:"Вам важнее говорить здесь и сейчас, опираясь на чувства и прямой диалог.",tip:"Предупреждайте друг друга: «мне важно обсудить это сегодня, когда будет удобно?»."},
+        calm:{title:"Бережный темп",lead:"Вам нужно немного пространства, чтобы спокойно обдумать слова и услышать себя.",tip:"Короткая заметка перед разговором поможет не потерять главное."}
+      }
+    },
+    support:{
+      kicker:"МИНИ-ТЕСТ · ПОДДЕРЖКА",
+      questions:[
+        {q:"Когда день выдался тяжёлым, что помогает быстрее?",opts:[{t:"Объятие и просто побыть рядом",k:"warm"},{t:"Взять часть моих дел на себя",k:"act"},{t:"Сказать тёплые слова поддержки",k:"word"}]},
+        {q:"Как вы чаще замечаете заботу партнёра?",opts:[{t:"Через прикосновения и внимание",k:"warm"},{t:"Через конкретную помощь",k:"act"},{t:"Через комплименты и благодарность",k:"word"}]},
+        {q:"Что особенно ценно в момент тревоги?",opts:[{t:"Тихое присутствие рядом",k:"warm"},{t:"План, что делать дальше",k:"act"},{t:"Фраза «мы справимся вместе»",k:"word"}]}
+      ],
+      results:{
+        warm:{title:"Тепло и присутствие",lead:"Вас особенно поддерживает физическая близость и ощущение, что партнёр рядом.",tip:"Поделитесь этим: иногда достаточно 2 минут объятий после работы."},
+        act:{title:"Забота через действия",lead:"Вы чувствуете опору, когда партнёр помогает разгрузить дела и решает задачи вместе.",tip:"Попробуйте прямо называть одно дело, где сегодня нужна подстраховка."},
+        word:{title:"Поддержка словами",lead:"Вам важно слышать, что ваши старания видят и ценят вслух.",tip:"Договоритесь иногда обмениваться короткими сообщениями со словами поддержки."}
+      }
+    }
+  };
+  let activeQuizKey="communication";
   let quizIndex=0;
-  let quizAnswers=[];
+  let quizPicks=[];
+
   function renderQuiz(){
-    const question=quizQuestions[quizIndex];
-    $("#quiz-step-label").textContent="ВОПРОС "+(quizIndex+1)+" ИЗ "+quizQuestions.length;
-    $("#quiz-progress-percent").textContent=Math.round(((quizIndex+1)/quizQuestions.length)*100)+"%";
-    $("#quiz-progress-bar").style.width=((quizIndex+1)/quizQuestions.length*100)+"%";
-    $("#quiz-question").textContent=question.question;
-    $("#quiz-options").innerHTML="";
-    question.options.forEach((option,index)=>{
-      const button=document.createElement("button");
-      button.type="button";
-      button.className="quiz-option";
-      button.textContent=option;
-      button.addEventListener("click",()=>{
-        quizAnswers[quizIndex]=option;
-        $$(".quiz-option",$("#quiz-options")).forEach((item,i)=>item.classList.toggle("selected",i===index));
+    const set=quizSets[activeQuizKey];
+    const q=set.questions[quizIndex];
+    $("#quiz-kicker").textContent=set.kicker;
+    $("#quiz-step-label").textContent="ВОПРОС "+(quizIndex+1)+" ИЗ "+set.questions.length;
+    const pct=Math.round(((quizIndex+1)/set.questions.length)*100);
+    $("#quiz-progress-percent").textContent=pct+"%";
+    $("#quiz-progress-bar").style.width=pct+"%";
+    $("#quiz-question").textContent=q.q;
+    const opts=$("#quiz-options");
+    opts.replaceChildren();
+    $("#quiz-next")?.remove();
+    q.opts.forEach((opt,idx)=>{
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="quiz-option";
+      btn.textContent=opt.t;
+      btn.addEventListener("click",()=>{
+        quizPicks[quizIndex]=opt.k;
+        $$(".quiz-option",opts).forEach((el,i)=>el.classList.toggle("selected",i===idx));
         $("#quiz-next")?.remove();
-        const action=document.createElement("button");
-        action.type="button";
-        action.id="quiz-next";
-        action.className="button button-primary quiz-next";
-        action.textContent=quizIndex===quizQuestions.length-1 ? "Посмотреть итог" : "Следующий вопрос";
-        action.addEventListener("click",()=>{
-          if(quizIndex<quizQuestions.length-1){quizIndex++;renderQuiz();}
+        const nextBtn=document.createElement("button");
+        nextBtn.type="button";
+        nextBtn.id="quiz-next";
+        nextBtn.className="button button-primary quiz-next";
+        nextBtn.textContent=quizIndex===set.questions.length-1?"Посмотреть результат":"Дальше";
+        nextBtn.addEventListener("click",()=>{
+          if(quizIndex<set.questions.length-1){quizIndex++;renderQuiz();}
           else showQuizResult();
         });
-        $("#quiz-options").after(action);
+        opts.after(nextBtn);
       });
-      $("#quiz-options").appendChild(button);
+      opts.append(btn);
     });
   }
   function showQuizResult(){
+    const set=quizSets[activeQuizKey];
+    const counts={};
+    quizPicks.forEach(k=>{counts[k]=(counts[k]||0)+1;});
+    const topKey=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0] || Object.keys(set.results)[0];
+    const res=set.results[topKey];
     $("#quiz-stage").hidden=true;
     $("#quiz-result").hidden=false;
-    const answers=quizAnswers.map((answer,index)=>(index+1)+". "+quizQuestions[index].question+" — "+answer);
-    $("#quiz-summary").textContent="Ваши ответы:\n"+answers.join("\n")+"\n\nПопробуйте сравнить их с ответами партнёра, если оба захотите ими поделиться.";
+    $("#quiz-result-title").textContent=res.title;
+    $("#quiz-result-lead").textContent=res.lead;
+    $("#quiz-summary").textContent="Попробуйте вместе: "+res.tip;
     $("#quiz-progress-percent").textContent="100%";
+    $("#quiz-progress-bar").style.width="100%";
   }
-  function startQuiz(){
+  function startQuiz(key="communication"){
+    activeQuizKey=quizSets[key]?key:"communication";
     quizIndex=0;
-    quizAnswers=[];
+    quizPicks=[];
     $("#quiz-stage").hidden=false;
     $("#quiz-result").hidden=true;
+    rememberRecent(activeQuizKey==="support"?"quiz-support":"quiz-communication");
     renderQuiz();
     openDialog("quiz-dialog");
   }
-  $$("[data-start-quiz]").forEach(button=>button.addEventListener("click",startQuiz));
-  $("#quiz-dialog").addEventListener("close",()=>{
-    $("#quiz-next")?.remove();
-    $("#quiz-stage").hidden=false;
-    $("#quiz-result").hidden=true;
-  });
+  $$("[data-start-quiz]").forEach(btn=>btn.addEventListener("click",()=>startQuiz(btn.dataset.startQuiz||"communication")));
+  $("#quiz-retry")?.addEventListener("click",()=>startQuiz(activeQuizKey));
 
-  // Paired daily question: each response is entered separately on the same demo device.
-  let dailyMyAnswer="";
-  let dailyPartnerAnswer="";
-  function resetDailyQuestion(){
-    dailyMyAnswer="";
-    dailyPartnerAnswer="";
-    $("#daily-answer").value="";
-    $("#partner-daily-answer").value="";
-    $("#answer-my-step").hidden=false;
-    $("#answer-partner-step").hidden=true;
-    $("#answer-complete-step").hidden=true;
-    $("#answer-step-dot-1").classList.add("active");
-    $("#answer-step-dot-2").classList.remove("active");
-  }
-  function showDailyAnswers(includePartner){
-    dailyQuestionAnswered=true;
-    updateToday();
-    $("#answer-my-step").hidden=true;
-    $("#answer-partner-step").hidden=true;
-    $("#answer-complete-step").hidden=false;
-    $("#answer-step-dot-1").classList.add("active");
-    $("#answer-step-dot-2").classList.toggle("active",includePartner);
-    $("#answer-complete-title").textContent=includePartner?"Оба ответа готовы":"Ваш ответ сохранён";
-    $("#answer-complete-description").textContent=includePartner?"Ответы можно сравнить и использовать как начало разговора.":"Вы можете вернуться к вопросу самостоятельно или пригласить партнёра позже.";
-    $("#daily-my-answer-preview").textContent=dailyMyAnswer;
-    $("#daily-partner-preview-card").hidden=!includePartner;
-    $("#daily-partner-answer-preview").textContent=dailyPartnerAnswer;
-  }
-  $("#save-my-daily-answer").addEventListener("click",()=>{
-    dailyMyAnswer=$("#daily-answer").value.trim();
-    if(!dailyMyAnswer){toast("Сначала напишите свой ответ");return;}
-    $("#answer-my-step").hidden=true;
-    $("#answer-partner-step").hidden=false;
-    $("#answer-step-dot-2").classList.add("active");
-    $("#partner-daily-answer").focus();
-  });
-  $("#keep-own-daily-answer").addEventListener("click",()=>{
-    if(!dailyMyAnswer) return;
-    showDailyAnswers(false);
-  });
-  $("#save-both-daily-answers").addEventListener("click",()=>{
-    dailyPartnerAnswer=$("#partner-daily-answer").value.trim();
-    if(!dailyPartnerAnswer){toast("Можно сохранить только свой ответ или заполнить ответ партнёра");return;}
-    showDailyAnswers(true);
-  });
-  $("#question-dialog").addEventListener("close",resetDailyQuestion);
+  // ===== "Темы для разговора": 6 topics x 4 real questions + discussed tracking + random + copy =====
+  const topicPrompts={
+    "Быт и обязанности":{
+      ico:"#ico-home",
+      questions:[
+        {q:"Какие домашние дела даются тебе тяжелее всего?",tip:"Можно просто обменяться списками без попытки всё сразу переделать."},
+        {q:"Какую задачу тебе было бы приятно передать или делать вместе?",tip:"Иногда совместное дело превращается в короткий ритуал."},
+        {q:"Что для каждого из нас значит «дома достаточно чисто»?",tip:"Разные ожидания от порядка — частая причина тихой усталости."},
+        {q:"Как удобнее сверяться по делам в загруженную неделю?",tip:"Например, короткое сообщение утром или список на холодильнике."}
+      ]
+    },
+    "Деньги и бюджет":{
+      ico:"#ico-money",
+      questions:[
+        {q:"Как нам комфортнее планировать общие траты?",tip:"Можно сравнить: общий счёт, доли или договорённость по категориям."},
+        {q:"Какую сумму каждый хотел бы тратить свободно без согласования?",tip:"Личное пространство важно и в финансах."},
+        {q:"Какая крупная цель или мечта нас сейчас вдохновляет?",tip:"От отпуска до подушки безопасности — важно слышать приоритеты."},
+        {q:"Чего ты больше всего опасаешься в теме денег?",tip:"Спокойный ответ помогает понимать реакции друг друга."}
+      ]
+    },
+    "Личные границы":{
+      ico:"#ico-boundaries",
+      questions:[
+        {q:"Сколько времени наедине с собой помогает тебе отдохнуть?",tip:"Личное время восстанавливает ресурс для близости."},
+        {q:"Как лучше сказать «мне сейчас нужна пауза», чтобы не обидеть?",tip:"Договоритесь о короткой и тёплой формулировке."},
+        {q:"Есть ли мелочи в быту или общении, которые важно уважать?",tip:"Например, не заходить без стука или не читать переписку."},
+        {q:"Как ты понимаешь, что твои границы слышат?",tip:"Назовите один конкретный знак уважения."}
+      ]
+    },
+    "Родственники":{
+      ico:"#ico-family",
+      questions:[
+        {q:"Как нам удобнее договариваться о встречах с родными?",tip:"Заранее, по очереди или по настроению."},
+        {q:"Какие темы с родителями лучше держать внутри нашей пары?",tip:"Общие рамки защищают от лишнего давления."},
+        {q:"В какой момент тебе особенно нужна моя поддержка при встречах?",tip:"Короткий взгляд или знак помогут быть командой."},
+        {q:"Какие семейные традиции хочется сохранить, а какие — придумать свои?",tip:"Ваша семья может строить собственный ритм."}
+      ]
+    },
+    "Общение и разногласия":{
+      ico:"#ico-talk",
+      questions:[
+        {q:"Когда разговор накаляется, что помогает взять паузу?",tip:"Подойдёт простая фраза: «давай вернёмся к этому через полчаса»."},
+        {q:"Как тебе легче мириться после ссоры?",tip:"Словами, объятием, коротким сообщением или совместным действием."},
+        {q:"Какая фраза в споре задевает сильнее всего?",tip:"Знание триггеров помогает не ранить друг друга случайно."},
+        {q:"О чём сейчас важно сказать, пока оно не накопилось?",tip:"Лучше обсудить маленькое сегодня, чем копить месяцами."}
+      ]
+    },
+    "Совместные планы":{
+      ico:"#ico-plans",
+      questions:[
+        {q:"О каком общем событии ты давно мечтаешь?",tip:"Поездка, переезд, новый навык или уютный вечер дома."},
+        {q:"Как вы представляете себе идеальные выходные вдвоём?",tip:"Сравните: активный день или тихий отдых."},
+        {q:"Что хочется попробовать вместе в ближайший месяц?",tip:"Пусть это будет что-то простое и достижимое."},
+        {q:"Каким ты видишь наш общий ритм через год?",tip:"Поделитесь ожиданиями без давления и жёстких сроков."}
+      ]
+    }
+  };
+  let discussedTopics=readJSON("vmeste:discussed-topics",{});
+  if(!discussedTopics || typeof discussedTopics!=="object") discussedTopics={};
+  let activeTopic="Быт и обязанности";
+  let topicQIndex=0;
 
-  // Programme progress is local, independent of dates and notifications.
-  let completedProgramDays=0;
-  try{completedProgramDays=Math.max(0,Math.min(21,Number(localStorage.getItem("vmeste:program-days"))||0));}catch(error){}
-  function updateProgramProgress(){
-    const percent=Math.round(completedProgramDays/21*100);
-    $("#program-progress-label").textContent="Пройдено "+completedProgramDays+" из 21 дней";
-    $("#program-progress-percent").textContent=percent+"%";
-    $("#program-progress-bar").style.width=percent+"%";
-    $("#program-next-step-label").textContent=completedProgramDays>=21?"Демонстрационная программа завершена.":"Следующий шаг: день "+(completedProgramDays+1)+" из 21.";
-    $("#program-complete-day").disabled=completedProgramDays>=21;
-    $("#program-complete-day").textContent=completedProgramDays>=21?"Программа завершена":"Отметить день "+(completedProgramDays+1);
-    const homeProgress=$("#program-home-progress");
-    if(homeProgress) homeProgress.textContent=completedProgramDays?("Пройдено "+completedProgramDays+" из 21 дней"):"";
+  function syncTopicCardCounts(){
+    $$("[data-topic-count]").forEach(el=>{
+      const t=el.dataset.topicCount;
+      const done=Array.isArray(discussedTopics[t])?discussedTopics[t].length:0;
+      const total=topicPrompts[t]?topicPrompts[t].questions.length:4;
+      el.textContent=done+"/"+total;
+      el.classList.toggle("is-complete",done>=total);
+    });
   }
-  $("#program-complete-day").addEventListener("click",()=>{
-    if(completedProgramDays>=21) return;
-    completedProgramDays++;
-    try{localStorage.setItem("vmeste:program-days",String(completedProgramDays));}catch(error){}
-    updateProgramProgress();
-    toast("Прогресс сохранён на этом устройстве");
+  function renderTopicPrompt(){
+    const data=topicPrompts[activeTopic];
+    if(!data) return;
+    const item=data.questions[topicQIndex];
+    const doneArr=Array.isArray(discussedTopics[activeTopic])?discussedTopics[activeTopic]:[];
+    const isDone=doneArr.includes(topicQIndex);
+    $("#topic-dialog-title").textContent=activeTopic;
+    $("#topic-dialog-svg use")?.setAttribute("href",data.ico);
+    $("#topic-dialog-progress").textContent="Обсуждено "+doneArr.length+" из "+data.questions.length;
+    $("#topic-question-index").textContent="ВОПРОС "+(topicQIndex+1)+" / "+data.questions.length;
+    $("#topic-prompt").textContent=item.q;
+    $("#topic-prompt-tip").textContent=item.tip;
+    $("#topic-discussed-pill").hidden=!isDone;
+    $("#topic-prompt-card").classList.toggle("is-discussed",isDone);
+    const markBtn=$("#topic-mark-discussed");
+    markBtn.setAttribute("aria-pressed",isDone?"true":"false");
+    markBtn.classList.toggle("is-active",isDone);
+    markBtn.querySelector("span:last-child").textContent=isDone?"Обсудили ✓":"Обсудили";
+    $("#topic-prev").disabled=topicQIndex===0;
+  }
+  function openTopicPrompt(topic){
+    if(!topicPrompts[topic]) return;
+    activeTopic=topic;
+    topicQIndex=0;
+    renderTopicPrompt();
+    openDialog("topic-dialog");
+  }
+  $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>openTopicPrompt(button.dataset.topic)));
+  $("#topic-prev")?.addEventListener("click",()=>{if(topicQIndex>0){topicQIndex--;renderTopicPrompt();}});
+  $("#topic-next")?.addEventListener("click",()=>{
+    const total=topicPrompts[activeTopic].questions.length;
+    topicQIndex=(topicQIndex+1)%total;
+    renderTopicPrompt();
   });
-  updateProgramProgress();
+  $("#topic-random")?.addEventListener("click",()=>{
+    const total=topicPrompts[activeTopic].questions.length;
+    if(total<=1) return;
+    let next=topicQIndex;
+    while(next===topicQIndex) next=Math.floor(Math.random()*total);
+    topicQIndex=next;
+    renderTopicPrompt();
+  });
+  $("#topic-mark-discussed")?.addEventListener("click",()=>{
+    const arr=new Set(Array.isArray(discussedTopics[activeTopic])?discussedTopics[activeTopic]:[]);
+    if(arr.has(topicQIndex)){arr.delete(topicQIndex);toast("Отметка снята");}
+    else{arr.add(topicQIndex);toast("Отмечено как обсуждённое ♥");}
+    discussedTopics[activeTopic]=Array.from(arr);
+    writeJSON("vmeste:discussed-topics",discussedTopics);
+    renderTopicPrompt();
+    syncTopicCardCounts();
+  });
+  $("#topic-copy")?.addEventListener("click",()=>{
+    copyText(topicPrompts[activeTopic].questions[topicQIndex].q,"Вопрос скопирован");
+  });
+  syncTopicCardCounts();
 
-  // Card deck: browse one card at a time and save the deck to favourites.
+  // ===== Card Deck (6 real cards + random + copy) =====
   const deckCards=[
-    {type:"ВОПРОС ДЛЯ ДВОИХ",title:"Карточка-вопрос",description:"Здесь будет один открытый вопрос, на который каждый сможет ответить отдельно."},
-    {type:"ИДЕЯ ДЛЯ ДВОИХ",title:"Карточка-идея",description:"Здесь появится небольшое совместное действие или идея для повседневной жизни."},
-    {type:"РЕФЛЕКСИЯ",title:"Карточка для размышления",description:"Здесь будет короткая тема для личной рефлексии или спокойного разговора."}
+    {type:"ВОПРОС",title:"Что сегодня заставило тебя улыбнуться?",desc:"Поделитесь даже самой маленькой мелочью, которая подняла настроение."},
+    {type:"ИДЕЯ",title:"Короткая прогулка за чаем",desc:"Сходите в ближайшую пекарню или за кофе пешком — без спешки и телефона."},
+    {type:"ВОПРОС",title:"За что хочется сказать спасибо?",desc:"Назовите один жест партнёра за последнюю неделю, который согрел."},
+    {type:"РЕФЛЕКСИЯ",title:"Как я могу поддержать тебя на этой неделе?",desc:"Выслушайте ответ до конца, не перебивая советами."},
+    {type:"ИДЕЯ",title:"Мини-свидание дома",desc:"Выберите один фильм, закуску и плед — как будто сегодня выходной."},
+    {type:"ВОПРОС",title:"Какое наше воспоминание всегда греет?",desc:"Вспомните детали: где вы были, что смешило и что запомнилось."}
   ];
   let deckIndex=0;
   function renderDeckCard(){
@@ -651,213 +826,193 @@
     $("#deck-card-type").textContent=card.type;
     $("#deck-card-count").textContent=(deckIndex+1)+" / "+deckCards.length;
     $("#deck-card-title").textContent=card.title;
-    $("#deck-card-description").textContent=card.description;
+    $("#deck-card-description").textContent=card.desc;
     $("#deck-previous").disabled=deckIndex===0;
-    $("#deck-next").textContent=deckIndex===deckCards.length-1?"Начать сначала":"Следующая карточка";
+    $("#deck-next").textContent=deckIndex===deckCards.length-1?"С начала":"Следующая";
   }
-  $("#deck-previous").addEventListener("click",()=>{
-    deckIndex=Math.max(0,deckIndex-1);
+  $("#deck-previous")?.addEventListener("click",()=>{deckIndex=Math.max(0,deckIndex-1);renderDeckCard();});
+  $("#deck-next")?.addEventListener("click",()=>{deckIndex=(deckIndex+1)%deckCards.length;renderDeckCard();});
+  $("#deck-random")?.addEventListener("click",()=>{
+    let next=deckIndex;
+    while(next===deckIndex) next=Math.floor(Math.random()*deckCards.length);
+    deckIndex=next;
     renderDeckCard();
   });
-  $("#deck-next").addEventListener("click",()=>{
-    deckIndex=deckIndex===deckCards.length-1?0:deckIndex+1;
-    renderDeckCard();
+  $("#deck-copy")?.addEventListener("click",()=>{
+    const c=deckCards[deckIndex];
+    copyText(c.title+" — "+c.desc,"Карточка скопирована");
   });
-  $("#deck-save-card").addEventListener("click",()=>toggleFavorite("card-deck"));
-  $("#card-deck-dialog").addEventListener("close",()=>{deckIndex=0;renderDeckCard();});
   renderDeckCard();
 
-  // Topic dialogue: choose a prompt to start a conversation.
-  const topicPrompts={
-    "Быт и обязанности":{symbol:"⌂",prompt:"Как вам удобнее распределять повседневные дела?",options:["Закрепить постоянные зоны ответственности","Чередовать задачи","Обсуждать распределение каждую неделю"]},
-    "Деньги и бюджет":{symbol:"₽",prompt:"Как вам комфортнее планировать общие расходы?",options:["Общий бюджет на совместные расходы","Заранее согласовывать общие траты","Обсуждать бюджет раз в неделю"]},
-    "Личные границы":{symbol:"☼",prompt:"Как вам удобнее планировать время для себя?",options:["Регулярное личное время","Несколько свободных вечеров в неделю","Договариваться по ситуации"]},
-    "Родственники":{symbol:"♡",prompt:"Как вам комфортнее планировать встречи с родственниками?",options:["Планировать заранее","Решать по обстоятельствам","Иногда встречаться отдельно"]},
-    "Общение и разногласия":{symbol:"…",prompt:"Как вам удобнее возвращаться к непростому разговору?",options:["Сразу, если оба готовы","После небольшой паузы","Заранее назначить время"]},
-    "Совместные планы":{symbol:"✦",prompt:"Как вам удобнее выбирать общие планы?",options:["Планировать на месяц вперёд","Выбирать планы на неделю","Оставлять пространство для спонтанности"]}
-  };
-  function openTopicPrompt(topic){
-    const details=topicPrompts[topic];
-    if(!details) return;
-    $("#topic-dialog-title").textContent=topic;
-    $("#topic-dialog-symbol").textContent=details.symbol;
-    $("#topic-prompt").textContent=details.prompt;
-    const options=$("#topic-options");
-    options.replaceChildren();
-    details.options.forEach(option=>{
-      const choice=document.createElement("button");
-      choice.type="button";
-      choice.className="topic-option";
-      choice.textContent=option;
-      choice.addEventListener("click",()=>{
-        $$(".topic-option").forEach(item=>item.classList.toggle("selected",item===choice));
-      });
-      options.appendChild(choice);
-    });
-    openDialog("topic-dialog");
-  }
-  $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>openTopicPrompt(button.dataset.topic)));
-
-  // Help assistant: issue description -> practical steps -> informational articles -> specialist support.
+  // ===== Help Routes (warm real copy + checkable practical steps persisted in localStorage) =====
   const helpRoutes={
     "Финансы, жильё и льготы":{
       category:"СОЦИАЛЬНАЯ ПОДДЕРЖКА",
-      description:"Если семье нужна ясность с выплатами, льготами, документами или жилищными вопросами, разберитесь по шагам и при необходимости обратитесь к специалисту.",
+      description:"Если нужна ясность с выплатами, льготами, документами или жилищными вопросами — идите спокойно по шагам.",
       specialist:"Специалист по социальной работе",
       icon:"volunteer_activism",
-      specialistDescription:"Помогает разобраться в мерах социальной поддержки, выплатах, жилищных вопросах, документах и доступных организациях.",
-      institution:"Название учреждения социальной поддержки Санкт-Петербурга",
+      specialistDescription:"Помогает разобраться в мерах поддержки, выплатах, документах и доступных организациях.",
       solutions:[
-        {title:"Собрать исходную информацию",text:"Заглушка для списка сведений, которые помогут описать ситуацию."},
-        {title:"Проверить возможные меры поддержки",text:"Заглушка для понятного маршрута проверки льгот, выплат и условий участия."}
+        {title:"Записать вопросы заранее",text:"Соберите 3–5 главных вопросов о выплатах или жилье, чтобы ничего не забыть."},
+        {title:"Проверить базовые документы",text:"Подготовьте паспорта, свидетельства и справки о доходах — это ускорит консультацию."}
       ],
       articles:[
-        {title:"Материал: выплаты и льготы",text:"Здесь будет статья с объяснением основных вариантов поддержки и условий их получения."},
-        {title:"Материал: жильё и семейные обстоятельства",text:"Здесь будет материал о возможных маршрутах решения жилищного вопроса."},
-        {title:"Подготовка к разговору со специалистом",text:"Здесь будет короткий список того, что полезно подготовить к первой консультации."}
+        {title:"Какие льготы доступны молодым семьям",text:"Проверяйте федеральные и региональные меры поддержки одновременно: часть выплат можно получать вместе."},
+        {title:"Как подготовиться к первому визиту",text:"Заранее уточните часы приёма и список справок — это сэкономит силы и повторные поездки."}
       ]
     },
     "Семье нужна социальная поддержка":{
-      category:"СОЦИАЛЬНАЯ ПОДДЕРЖКА СЕМЬИ",
-      description:"Если семье с детьми или молодой паре нужна внешняя опора, здесь собраны первые шаги, полезные материалы и маршрут к профильному специалисту.",
+      category:"ПОДДЕРЖКА СЕМЬИ",
+      description:"Если семье нужна внешняя опора, здесь собраны первые шаги, полезные ориентиры и тип профильного специалиста.",
       specialist:"Специалист по социальной работе",
       icon:"family_restroom",
-      specialistDescription:"Помогает оценить жизненную ситуацию семьи, сориентироваться в социальных услугах, сопровождении и доступных организациях Санкт-Петербурга.",
-      institution:"Название семейного центра или учреждения Санкт-Петербурга",
+      specialistDescription:"Оценивает ситуацию семьи и подсказывает подходящие социальные услуги и сопровождение.",
       solutions:[
-        {title:"Определить, какая поддержка нужна сейчас",text:"Заглушка для простого способа сформулировать запрос семьи."},
-        {title:"Выбрать удобный способ обращения",text:"Заглушка для вариантов первичного контакта и сопровождения."}
+        {title:"Определить главную задачу",text:"Что сейчас важнее всего: уход, документы, помощь с детьми или временная поддержка?"},
+        {title:"Выбрать удобный формат связи",text:"Многие центры принимают по телефону или онлайн — не обязательно ехать лично сразу."}
       ],
       articles:[
-        {title:"Материал: социальное сопровождение семьи",text:"Здесь будет объяснение, какую поддержку можно получить и в каких случаях."},
-        {title:"Материал: поддержка семей с детьми",text:"Здесь будет обзор подходящих ресурсов и возможных следующих шагов."}
+        {title:"Что входит в сопровождение семьи",text:"Это могут быть бесплатные консультации, помощь с оформлением мер поддержки и навигация по сервисам города."},
+        {title:"Когда стоит обратиться раньше",text:"Просить о помощи нормально до того, как ситуация стала критической."}
       ]
     },
     "Не удаётся распределить бытовую нагрузку":{
-      category:"ОТНОШЕНИЯ И ПОВСЕДНЕВНАЯ ЖИЗНЬ",
-      description:"Повторяющиеся споры о домашних делах часто связаны с усталостью и невысказанными ожиданиями. Начните с короткого плана ниже.",
+      category:"ОТНОШЕНИЯ И БЫТ",
+      description:"Споры о домашних делах чаще всего про усталость и невысказанные ожидания. Попробуйте начать с простого разбора.",
       specialist:"Психолог",
       icon:"psychology",
-      specialistDescription:"Помогает паре разобраться в повторяющемся напряжении, ожиданиях и способах обсуждать распределение повседневных обязанностей.",
-      institution:"Название психологического центра Санкт-Петербурга",
+      specialistDescription:"Помогает паре спокойно обсудить ожидания, нагрузку и повторяющиеся разногласия.",
       solutions:[
-        {title:"Описать ситуацию без поиска виноватого",text:"Заглушка для короткого упражнения, которое помогает сформулировать проблему."},
-        {title:"Подготовить тему для разговора",text:"Заглушка для последовательности вопросов или совместной практики."}
+        {title:"Выписать все невидимые дела",text:"Покупки, стирка, планирование еды и записи к врачам тоже требуют времени и внимания."},
+        {title:"Выбрать тему для спокойного разговора",text:"Обсуждайте распределение в выходной или после отдыха, а не в разгар усталости."}
       ],
       articles:[
-        {title:"Материал: почему бытовые вопросы становятся конфликтом",text:"Здесь будет статья о распределении нагрузки, ожиданиях и повторяющихся спорах."},
-        {title:"Материал: как подготовиться к совместному разговору",text:"Здесь будет практический материал с безопасным сценарием обсуждения."}
+        {title:"Почему быт превращается в ссоры",text:"Когда кажется, что один тащит больше, накапливается обида — часто не из-за самой посуды, а из-за ощущения несправедливости."},
+        {title:"Как договориться без упрёков",text:"Предложите конкретный обмен задачами на неделю и договоритесь пересмотреть список в воскресенье."}
       ]
     },
     "Конфликты и непонимание":{
       category:"ПСИХОЛОГИЧЕСКАЯ ПОДДЕРЖКА",
-      description:"Когда ссоры повторяются и разговор заходит в тупик, важно сначала снизить напряжение и выбрать удобный следующий шаг.",
+      description:"Когда ссоры повторяются, важнее сначала снизить напряжение, чем сразу искать правого.",
       specialist:"Психолог",
       icon:"psychology",
-      specialistDescription:"Помогает разобраться в повторяющихся конфликтах, эмоциональных реакциях и трудностях общения. Формат консультации и возможность индивидуальной встречи будут указаны в карточке центра.",
-      institution:"Название психологического центра Санкт-Петербурга",
+      specialistDescription:"Помогает увидеть повторяющийся сценарий ссор и наладить более бережный диалог.",
       solutions:[
-        {title:"Определить ближайшую задачу",text:"Заглушка для безопасного первого шага, если разговор становится слишком напряжённым."},
-        {title:"Выбрать формат дальнейшего разговора",text:"Заглушка для вариантов самостоятельного обсуждения или обращения за помощью."}
+        {title:"Договориться о праве на паузу",text:"20–30 минут перерыва помогают снизить накал и вернуться к сути без резких слов."},
+        {title:"Говорить от своего имени",text:"Замените «ты всегда...» на «мне сейчас больно и важно...»."}
       ],
       articles:[
-        {title:"Материал: повторяющиеся конфликты",text:"Здесь будет статья о типичных сценариях конфликтов и вариантах дальнейших действий."},
-        {title:"Материал: разговор, который трудно начать",text:"Здесь будет пошаговый материал для подготовки к сложной беседе."},
-        {title:"Когда стоит обратиться к психологу",text:"Здесь будут ориентиры для выбора профессиональной поддержки без постановки диагноза."}
+        {title:"Как выйти из круга одних и тех же споров",text:"Обратите внимание, что запускает ссору: усталость, нехватка времени или страх не быть услышанным."},
+        {title:"Когда полезно пойти к специалисту",text:"Если важные темы раз за разом обрываются обидой, внешний взгляд помогает услышать друг друга."}
       ]
     },
     "Тревога и эмоционально тяжело":{
       category:"ПСИХОЛОГИЧЕСКАЯ ПОДДЕРЖКА",
-      description:"Если накопились усталость, тревога или ощущение одиночества, можно двигаться маленькими шагами — самостоятельно или вместе со специалистом.",
+      description:"Если накопились усталость, тревога или одиночество, двигайтесь маленькими шагами в комфортном темпе.",
       specialist:"Психолог",
       icon:"psychology",
-      specialistDescription:"Помогает обсудить эмоциональное состояние, тревогу, переживания и то, как они влияют на повседневную жизнь и отношения.",
-      institution:"Название психологического центра Санкт-Петербурга",
+      specialistDescription:"Помогает бережно разобраться с тревогой, выгоранием и тем, как они влияют на жизнь.",
       solutions:[
-        {title:"Определить, какая поддержка нужна",text:"Заглушка для бережной самопроверки и выбора подходящего следующего шага."},
-        {title:"Подготовиться к первой консультации",text:"Заглушка для списка вопросов, которые можно обсудить со специалистом."}
+        {title:"Снизить нагрузку на один день",text:"Уберите хотя бы одно необязательное дело и дайте себе выдохнуть."},
+        {title:"Подготовить пару фраз для специалиста",text:"Достаточно описать, как вы себя чувствуете последние недели и что мешает больше всего."}
       ],
       articles:[
-        {title:"Материал: эмоциональная нагрузка",text:"Здесь будет материал о переживаниях, усталости и способах поиска поддержки."},
-        {title:"Материал: как выбрать формат консультации",text:"Здесь будет объяснение возможных форматов психологической помощи."}
+        {title:"Эмоциональная усталость в паре",text:"Когда ресурс на нуле, даже мелкие просьбы могут казаться тяжёлыми. Восстановление начинается с отдыха и честного разговора."},
+        {title:"Как выбрать формат консультации",text:"Можно начать с разовой встречи онлайн или очно, чтобы почувствовать, подходит ли специалист."}
       ]
     },
     "Отношения с родственниками и личные границы":{
       category:"ПСИХОЛОГИЧЕСКАЯ ПОДДЕРЖКА",
-      description:"Давление близких или разные представления о границах могут создавать напряжение внутри пары. Ниже — ориентиры, с чего начать.",
+      description:"Давление близких или разные представления о границах могут создавать напряжение внутри пары.",
       specialist:"Психолог",
       icon:"psychology",
-      specialistDescription:"Помогает разобраться с эмоционально сложными отношениями, личными границами и подготовить безопасный способ обсуждения ситуации.",
-      institution:"Название психологического центра Санкт-Петербурга",
+      specialistDescription:"Помогает выстроить здоровые границы с близкими и защитить комфорт вашей пары.",
       solutions:[
-        {title:"Определить, что именно вызывает напряжение",text:"Заглушка для структурирования ситуации и личных границ."},
-        {title:"Подготовить следующий разговор или решение",text:"Заглушка для вариантов самостоятельного шага и профессиональной поддержки."}
+        {title:"Назвать, что именно напрягает",text:"Неожиданные визиты, непрошеные советы или обсуждение ваших решений?"},
+        {title:"Согласовать общую позицию",text:"Когда пара договаривается заранее, отвечать родственникам спокойнее и проще."}
       ],
       articles:[
-        {title:"Материал: личные границы",text:"Здесь будет статья о границах и уважительном взаимодействии."},
-        {title:"Материал: влияние родственников на отношения",text:"Здесь будет материал о семейных ролях и способах выстраивания взаимодействия."}
+        {title:"Границы без конфликта",text:"Спокойная, короткая формулировка без оправданий обычно работает лучше длинных споров."},
+        {title:"Если у вас разный взгляд на родных",text:"Важно уважать чувства каждого и искать компромисс, в котором комфортно обоим."}
       ]
     },
     "Небезопасная ситуация дома":{
       category:"КРИЗИСНАЯ ПОДДЕРЖКА",
-      description:"Если дома есть угрозы, насилие или страх за себя, главный приоритет — ваша безопасность. При прямой угрозе звоните 112 или на круглосуточную линию 8 800 7000 600.",
+      description:"Если есть угрозы, насилие или страх за себя — главный приоритет ваша безопасность. При прямой угрозе звоните 112 или 8 800 7000 600.",
       specialist:"Специалист кризисного центра",
       icon:"health_and_safety",
-      specialistDescription:"Помогает сориентироваться в доступных вариантах безопасной поддержки и определить дальнейшие действия. Этот маршрут предназначен для индивидуального обращения.",
-      institution:"Название кризисного центра Санкт-Петербурга",
+      specialistDescription:"Помогает сориентироваться в безопасных вариантах помощи и дальнейших шагах. Маршрут предназначен для личного обращения.",
       solutions:[
-        {title:"В первую очередь оценить безопасность",text:"Здесь будет безопасный алгоритм первичных действий и вариантов экстренного обращения."},
-        {title:"Выбрать безопасный канал связи",text:"Здесь будут рекомендации по конфиденциальному обращению и защите личной информации."}
+        {title:"Оценить ближайшую безопасность",text:"При прямой опасности уйдите в безопасное место и наберите 112."},
+        {title:"Использовать безопасный канал связи",text:"Если нужно, очистите историю браузера или звоните с безопасного устройства."}
       ],
       articles:[
-        {title:"Материал: куда обратиться в кризисной ситуации",text:"Здесь будет проверенная информация о кризисных службах Санкт-Петербурга."},
-        {title:"Материал: цифровая безопасность",text:"Здесь будут рекомендации о безопасном использовании устройства и истории обращений."}
+        {title:"Круглосуточная помощь",text:"Экстренные службы: 112. Бесплатная линия помощи при домашнем насилии: 8 800 7000 600."},
+        {title:"Цифровая безопасность",text:"Включайте блокировку экрана, не сохраняйте пароли на общих устройствах и заранее подумайте о контакте доверенного человека."}
       ],
       safety:true
     }
   };
   const helpRelatedPractices={
-    "Не удаётся распределить бытовую нагрузку":[{title:"Обсудить распределение дел",type:"Тема для разговора",topic:"Быт и обязанности"},{id:"exercise-listening"}],
+    "Не удаётся распределить бытовую нагрузку":[{title:"Быт и обязанности",type:"Темы для разговора",topic:"Быт и обязанности"},{id:"exercise-listening"}],
     "Конфликты и непонимание":[{id:"exercise-listening"},{id:"card-deck"}],
     "Тревога и эмоционально тяжело":[{id:"habit-rituals"},{id:"daily-question"}],
-    "Отношения с родственниками и личные границы":[{title:"Поговорить о личных границах",type:"Тема для разговора",topic:"Личные границы"},{id:"card-deck"}]
+    "Отношения с родственниками и личные границы":[{title:"Личные границы",type:"Темы для разговора",topic:"Личные границы"},{id:"card-deck"}]
   };
+  let helpStepsDone=readJSON("vmeste:help-steps",{});
+  if(!helpStepsDone || typeof helpStepsDone!=="object") helpStepsDone={};
+
   function renderHelpArticles(issue){
     const route=helpRoutes[issue];
     if(!route) return;
     $("#help-issue-title").textContent=issue;
     $("#help-route-category").textContent=route.category;
-    const descriptionEl=$("#help-issue-description");
-    if(descriptionEl) descriptionEl.textContent=route.description || "";
+    $("#help-issue-description").textContent=route.description||"";
+
     const solutions=$("#help-solutions");
     solutions.replaceChildren();
+    const issueDone=Array.isArray(helpStepsDone[issue])?helpStepsDone[issue]:[];
     route.solutions.forEach((solution,index)=>{
-      const card=document.createElement("article");
-      card.className="help-solution-card";
-      const number=document.createElement("span");
-      number.className="help-solution-number";
-      number.textContent=String(index+1).padStart(2,"0");
+      const label=document.createElement("label");
+      label.className="help-solution-card help-solution-check";
+      const cb=document.createElement("input");
+      cb.type="checkbox";
+      cb.checked=issueDone.includes(index);
+      cb.addEventListener("change",()=>{
+        const set=new Set(Array.isArray(helpStepsDone[issue])?helpStepsDone[issue]:[]);
+        if(cb.checked) set.add(index); else set.delete(index);
+        helpStepsDone[issue]=Array.from(set);
+        writeJSON("vmeste:help-steps",helpStepsDone);
+        label.classList.toggle("is-checked",cb.checked);
+      });
+      label.classList.toggle("is-checked",cb.checked);
       const copy=document.createElement("div");
       const title=document.createElement("b");
       title.textContent=solution.title;
-      const description=document.createElement("p");
-      description.textContent=solution.text;
-      copy.append(title,description);
-      card.append(number,copy);
-      solutions.append(card);
+      const desc=document.createElement("p");
+      desc.textContent=solution.text;
+      copy.append(title,desc);
+      const mark=document.createElement("span");
+      mark.className="task-check";
+      mark.innerHTML='<span class="i">check</span>';
+      label.append(cb,copy,mark);
+      solutions.append(label);
     });
+
     const list=$("#help-articles");
     list.replaceChildren();
-    route.articles.forEach(article=>{
+    route.articles.forEach((article,idx)=>{
       const details=document.createElement("details");
       details.className="help-article";
+      if(idx===0) details.open=true;
       const summary=document.createElement("summary");
       summary.textContent=article.title;
-      const paragraph=document.createElement("p");
-      paragraph.textContent=article.text;
-      details.append(summary,paragraph);
+      const p=document.createElement("p");
+      p.textContent=article.text;
+      details.append(summary,p);
       list.append(details);
     });
+
     const related=$("#help-practice-list");
     related.replaceChildren();
     (helpRelatedPractices[issue]||[]).forEach(practice=>{
@@ -871,15 +1026,15 @@
       const type=document.createElement("small");
       type.textContent=practice.type||(item&&item.type)||"Практика";
       const title=document.createElement("b");
-      title.textContent=practice.title||(item&&item.title)||"Открыть практику";
+      title.textContent=practice.title||(item&&item.title)||"Открыть";
       copy.append(type,title);
       const arrow=document.createElement("span");
       arrow.className="i";
       arrow.textContent="arrow_forward";
       button.append(copy,arrow);
       button.addEventListener("click",()=>{
-        if(practice.topic) openTopicPrompt(practice.topic);
-        else if(item.quiz) startQuiz();
+        if(practice.topic){showView("practices");openTopicPrompt(practice.topic);}
+        else if(item.quiz) startQuiz(item.quiz);
         else openDialog(item.dialog);
       });
       related.append(button);
@@ -898,19 +1053,112 @@
     $("#help-back").focus();
   }
   $$("[data-issue]").forEach(button=>button.addEventListener("click",()=>renderHelpArticles(button.dataset.issue)));
-  $("#help-back").addEventListener("click",()=>{
+  $("#help-back")?.addEventListener("click",()=>{
     $("#help-detail").hidden=true;
     $("#help-start").hidden=false;
     $("#help-start").scrollIntoView({behavior:"smooth",block:"start"});
   });
 
+  // ===== Search =====
+  const searchFab=$("#search-fab");
+  const searchDialog=$("#search-dialog");
+  const searchInput=$("#smart-search-input");
+  const searchForm=$("#smart-search-form");
+  const searchResultsContainer=$("#smart-search-results");
+  let lastSearchResults=[];
+
+  const searchResources=[
+    {title:"21 день вместе",type:"Программа",description:"Небольшие шаги на каждый день для двоих.",keywords:"21 день вместе программа начать сблизиться забота",icon:"calendar_month",action:{view:"practices",dialog:"program-dialog"}},
+    {title:"Маленькие ритуалы",type:"Привычки",description:"Простые ежедневные знаки внимания.",keywords:"ритуалы привычки внимание забота тепло чай прогулка",icon:"auto_awesome",action:{view:"practices",dialog:"habits-dialog"}},
+    {title:"Услышать и понять",type:"Упражнение",description:"Практика с таймером, чтобы услышать друг друга.",keywords:"общение слушать слышит спор конфликт непонимание таймер",icon:"forum",action:{view:"practices",dialog:"exercise-dialog"}},
+    {title:"Как нам удобнее договариваться?",type:"Мини-тест",description:"3 вопроса о стиле планирования и разговора.",keywords:"договориться общение тест планы решения",icon:"quiz",action:{view:"practices",quiz:"communication"}},
+    {title:"Что для нас значит поддержка?",type:"Мини-тест",description:"3 вопроса о том, что даёт чувство опоры.",keywords:"поддержка тест забота объятия слова помощь",icon:"quiz",action:{view:"practices",quiz:"support"}},
+    {title:"Карточки и вопросы",type:"Карточки",description:"6 карточек для тёплого вечера.",keywords:"карточки колода вопросы идея вечер",icon:"style",action:{view:"practices",dialog:"card-deck-dialog"}},
+    {title:"Короткие материалы",type:"Материалы",description:"3 коротких текста о диалоге и тепле.",keywords:"материал статья чтение советы",icon:"menu_book",action:{view:"practices",dialog:"material-dialog"}},
+    {title:"Быт и обязанности",type:"Темы для разговора",description:"4 вопроса о домашних делах.",keywords:"быт дом уборка готовка посуда обязанности нагрузка",icon:"home",action:{view:"practices",topic:"Быт и обязанности"}},
+    {title:"Деньги и бюджет",type:"Темы для разговора",description:"4 вопроса об общих расходах.",keywords:"деньги финансы бюджет расходы траты долги",icon:"payments",action:{view:"practices",topic:"Деньги и бюджет"}},
+    {title:"Личные границы",type:"Темы для разговора",description:"4 вопроса о времени и пространстве.",keywords:"границы личное пространство отдых давление контроль",icon:"person_raised_hand",action:{view:"practices",topic:"Личные границы"}},
+    {title:"Родственники",type:"Темы для разговора",description:"4 вопроса об общении с близкими.",keywords:"родственники родители мама папа свекровь теща",icon:"family_restroom",action:{view:"practices",topic:"Родственники"}},
+    {title:"Общение и разногласия",type:"Темы для разговора",description:"4 вопроса для сложных тем.",keywords:"ссоры ссоримся ругаемся спор конфликт обида пауза",icon:"forum",action:{view:"practices",topic:"Общение и разногласия"}},
+    {title:"Совместные планы",type:"Темы для разговора",description:"4 вопроса о мечтах и целях.",keywords:"планы будущее цели мечты отпуск выходные",icon:"event",action:{view:"practices",topic:"Совместные планы"}},
+    {title:"Быт и нагрузка",type:"Помощь",description:"Шаги и маршрут к психологу.",keywords:"быт дом дела обязанности усталость споры",icon:"menu_book",action:{view:"help",issue:"Не удаётся распределить бытовую нагрузку"}},
+    {title:"Финансы и жильё",type:"Помощь",description:"Шаги и специалист по соцподдержке.",keywords:"деньги финансы жилье выплаты льготы пособия",icon:"support",action:{view:"help",issue:"Финансы, жильё и льготы"}},
+    {title:"Частые ссоры",type:"Помощь",description:"Шаги и поддержка психолога.",keywords:"ссоры ругаемся конфликт скандал непонимание",icon:"favorite",action:{view:"help",issue:"Конфликты и непонимание"}},
+    {title:"Личные границы (помощь)",type:"Помощь",description:"Шаги и поддержка психолога.",keywords:"границы давление родственники",icon:"family_restroom",action:{view:"help",issue:"Отношения с родственниками и личные границы"}},
+    {title:"Поддержка семьи",type:"Помощь",description:"Соцподдержка семей с детьми.",keywords:"ребенок малыш декрет родительство семья",icon:"child_care",action:{view:"help",issue:"Семье нужна социальная поддержка"}},
+    {title:"Эмоционально тяжело",type:"Помощь",description:"Тревога, усталость, выгорание.",keywords:"тревога стресс усталость одиночество тяжело психолог",icon:"psychology",action:{view:"help",issue:"Тревога и эмоционально тяжело"}},
+    {title:"Дом небезопасен",type:"Экстренная поддержка",description:"112, линия помощи и кризисный маршрут.",keywords:"опасность насилие угрозы бьют страшно боюсь кризис 112",icon:"shield",action:{view:"help",issue:"Небезопасная ситуация дома"}}
+  ];
+  const searchSynonymGroups=[
+    ["деньги","финансы","бюджет","расходы","траты","долги","выплаты"],
+    ["быт","дом","обязанности","уборка","готовка","посуда","дела","нагрузка"],
+    ["ссоры","ссоримся","ругаемся","спор","конфликт","скандал","разногласия","обида"],
+    ["общение","разговор","диалог","обсудить","слушать","слышать"],
+    ["границы","пространство","давление","контроль"],
+    ["родственники","родители","мама","папа","свекровь","теща"],
+    ["опасность","опасно","насилие","угрозы","бьют","страшно","боюсь","кризис","112"]
+  ];
+  const searchStopWords=new Set(["как","что","это","мы","вы","я","мне","нам","и","а","но","или","в","на","у","от","для","с","к","не","очень","все","всё","часто"]);
+  function norm(v){return String(v||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();}
+  function score(res, q, tokens){
+    const title=norm(res.title);
+    const corpus=norm([res.title,res.description,res.keywords,res.type].join(" "));
+    const tw=new Set(title.split(" "));
+    const cw=new Set(corpus.split(" "));
+    let s=0;
+    tokens.forEach(tok=>{
+      const grp=searchSynonymGroups.find(g=>g.some(t=>{const nt=norm(t);return nt===tok||(tok.length>=4&&nt.startsWith(tok.slice(0,4)));}));
+      const terms=(grp||[tok]).map(norm);
+      if(terms.some(t=>cw.has(t))) s+=terms.some(t=>tw.has(t))?4:2;
+    });
+    return s;
+  }
+  function renderSearchEmpty(msg, detail){
+    searchResultsContainer.replaceChildren();
+    const empty=document.createElement("div");
+    empty.className="search-empty";
+    empty.innerHTML='<span class="i">travel_explore</span>';
+    const p=document.createElement("p");p.textContent=msg;
+    const sm=document.createElement("small");sm.textContent=detail;
+    empty.append(p,sm);
+    searchResultsContainer.append(empty);
+  }
+  function renderSearchResults(raw){
+    const q=norm(raw);
+    if(!q){lastSearchResults=[];renderSearchEmpty("Опишите ситуацию своими словами.","Например: «не можем договориться о деньгах»");return;}
+    const tokens=q.split(" ").filter(t=>t.length>2&&!searchStopWords.has(t));
+    lastSearchResults=searchResources.map(r=>({r,s:score(r,q,tokens)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.r);
+    if(!lastSearchResults.length){renderSearchEmpty("Пока ничего не нашлось.","Попробуйте другие слова.");return;}
+    searchResultsContainer.replaceChildren();
+    lastSearchResults.forEach((r,idx)=>{
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="search-result";
+      btn.dataset.searchIndex=String(idx);
+      btn.innerHTML=`<span class="search-result-icon"><span class="i">${r.icon}</span></span><span class="search-result-copy"><span class="search-result-type">${r.type}</span><span class="search-result-title">${r.title}</span><span class="search-result-description">${r.description}</span></span><span class="i search-result-arrow">chevron_right</span>`;
+      searchResultsContainer.append(btn);
+    });
+  }
+  searchFab?.addEventListener("click",()=>{openDialog("search-dialog");searchInput.focus();});
+  searchInput?.addEventListener("input",()=>renderSearchResults(searchInput.value));
+  searchForm?.addEventListener("submit",e=>{e.preventDefault();renderSearchResults(searchInput.value);});
+  searchResultsContainer?.addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-search-index]");
+    if(!btn) return;
+    const r=lastSearchResults[Number(btn.dataset.searchIndex)];
+    if(!r) return;
+    searchDialog.close();
+    const a=r.action||{};
+    if(a.view) showView(a.view);
+    if(a.topic) openTopicPrompt(a.topic);
+    if(a.issue) renderHelpArticles(a.issue);
+    if(a.dialog) openDialog(a.dialog);
+    if(a.quiz) startQuiz(a.quiz);
+  });
+  searchDialog?.addEventListener("close",()=>{searchInput.value="";lastSearchResults=[];renderSearchEmpty("Опишите ситуацию своими словами.","Например: «не можем договориться о деньгах»");searchFab.focus();});
+
+  // Init
   showView("home");
   updateToday();
-
-  // Auto-open onboarding on first visit.
-  try{
-    if(!localStorage.getItem(ONBOARDING_KEY)){
-      openOnboarding(0);
-    }
-  }catch(error){}
+  try{if(!localStorage.getItem(ONBOARDING_KEY)) openOnboarding(0);}catch(error){}
 })();
