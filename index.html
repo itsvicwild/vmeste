@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
-<link rel="stylesheet" href="styles.css?v=final-20261219">
-<script src="app.js?v=final-20261219" defer></script>
+<link rel="stylesheet" href="styles.css?v=v3-20261219">
+<script src="app.js?v=v3-20261219" defer></script>
 </head>
 <body>
 
@@ -339,11 +339,6 @@
   </div>
 </div>
 
-<div class="section-heading practice-format-heading">
-  <div>
-    <h2>Выберите формат</h2>
-  </div>
-</div>
 <div class="filter-row" role="tablist" aria-label="Форматы практик">
   <button class="filter-chip selected" type="button" role="tab" aria-selected="true" data-filter="all">Все</button>
   <button class="filter-chip" type="button" role="tab" aria-selected="false" data-filter="habits">Привычки</button>
@@ -359,13 +354,56 @@
   <article class="content-card card-tone-habits practice-item" data-category="habits">
     <div class="card-visual visual-habits">
       <svg class="cute-icon card-svg"><use href="#ico-coffee"/></svg>
-      <span class="visual-caption">7 ДНЕЙ</span>
-      <button class="practice-bookmark" type="button" data-favorite-item="habit-rituals" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
+      <span class="visual-caption">5–10 МИН</span>
+      <button class="practice-bookmark" type="button" data-favorite-item="habit-tea" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
     </div>
     <div class="content-card-body">
-      <div class="meta-line"><span class="format-pill pill-habits">Привычки</span><span>5 мин в день</span></div>
-      <h3>Маленькие ритуалы</h3>
-      <button class="card-link" type="button" data-open="habits-dialog">Открыть <span class="i tiny">arrow_forward</span></button>
+      <div class="meta-line"><span class="format-pill pill-habits">Привычки</span><span>Утро / вечер</span></div>
+      <h3>Чай или завтрак вместе</h3>
+      <p class="habit-card-note">5–10 минут вдвоём без экранов и дел.</p>
+      <button class="card-link habit-card-toggle" type="button" data-habit-toggle="tea" aria-pressed="false"><span class="i tiny">check_circle</span><span>Отметить</span></button>
+    </div>
+  </article>
+
+  <article class="content-card card-tone-habits practice-item" data-category="habits">
+    <div class="card-visual visual-habit-walk">
+      <svg class="cute-icon card-svg"><use href="#ico-sun"/></svg>
+      <span class="visual-caption">15–30 МИН</span>
+      <button class="practice-bookmark" type="button" data-favorite-item="habit-walk" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
+    </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-habits">Привычки</span><span>На воздухе</span></div>
+      <h3>Короткая прогулка вдвоём</h3>
+      <p class="habit-card-note">Пройдитесь без спешки и рабочих чатов.</p>
+      <button class="card-link habit-card-toggle" type="button" data-habit-toggle="walk" aria-pressed="false"><span class="i tiny">check_circle</span><span>Отметить</span></button>
+    </div>
+  </article>
+
+  <article class="content-card card-tone-habits practice-item" data-category="habits">
+    <div class="card-visual visual-habit-talk">
+      <svg class="cute-icon card-svg"><use href="#ico-talk"/></svg>
+      <span class="visual-caption">15 МИН</span>
+      <button class="practice-bookmark" type="button" data-favorite-item="habit-talk" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
+    </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-habits">Привычки</span><span>Вечером</span></div>
+      <h3>Разговор о хорошем</h3>
+      <p class="habit-card-note">Поделитесь приятной мелочью за день.</p>
+      <button class="card-link habit-card-toggle" type="button" data-habit-toggle="talk" aria-pressed="false"><span class="i tiny">check_circle</span><span>Отметить</span></button>
+    </div>
+  </article>
+
+  <article class="content-card card-tone-habits practice-item" data-category="habits">
+    <div class="card-visual visual-habit-weekend">
+      <svg class="cute-icon card-svg"><use href="#ico-plans"/></svg>
+      <span class="visual-caption">1 РАЗ В НЕД.</span>
+      <button class="practice-bookmark" type="button" data-favorite-item="habit-weekend" aria-label="Добавить в подборку" aria-pressed="false"><span class="i">bookmark_add</span></button>
+    </div>
+    <div class="content-card-body">
+      <div class="meta-line"><span class="format-pill pill-habits">Привычки</span><span>Планирование</span></div>
+      <h3>Общий план на выходные</h3>
+      <p class="habit-card-note">Выберите хотя бы одно общее дело для отдыха.</p>
+      <button class="card-link habit-card-toggle" type="button" data-habit-toggle="weekend" aria-pressed="false"><span class="i tiny">check_circle</span><span>Отметить</span></button>
     </div>
   </article>
 
@@ -558,12 +596,11 @@
     </button>
   </div>
 
-  <section class="safety-block" aria-labelledby="safety-block-title">
+  <section class="safety-block" aria-label="Экстренные контакты">
     <div class="safety-block-head">
       <span class="safety-block-icon" aria-hidden="true"><svg class="cute-icon safety-svg"><use href="#ico-shield"/></svg></span>
       <div>
         <span class="safety-block-kicker">ЭКСТРЕННАЯ ПОДДЕРЖКА</span>
-        <h2 id="safety-block-title">Дом небезопасен</h2>
         <p class="safety-block-text">При угрозах, насилии или страхе за себя обратитесь напрямую.</p>
       </div>
     </div>
@@ -576,31 +613,16 @@
         <span class="emergency-number">8 800 7000 600</span>
         <span class="emergency-label">Линия помощи при насилии · бесплатно</span>
       </a>
-      <a class="emergency-contact emergency-center" href="tel:+78127131319">
-        <span class="emergency-number">+7 (812) 713-13-19</span>
-        <span class="emergency-label">СПб ГБУ «Кризисный центр помощи женщинам»</span>
-      </a>
-      <a class="emergency-contact emergency-center" href="tel:+78123273000">
-        <span class="emergency-number">+7 (812) 327-30-00</span>
-        <span class="emergency-label">Кризисный центр «ИНГО / ПОЛИНА»</span>
-      </a>
     </div>
-    <p class="safety-digital-note">Цифровая безопасность: используйте режим «Инкогнито» и очищайте историю и кэш браузера.</p>
-    <div class="safety-actions-row">
-      <button class="safety-route-button" type="button" data-issue="Небезопасная ситуация дома">
-        <span>Алгоритм безопасности</span>
-        <span class="i tiny">arrow_forward</span>
-      </button>
-      <button class="quick-exit-btn" type="button" data-quick-exit title="Мгновенно закрыть страницу">Быстрый выход</button>
-    </div>
+    <button class="safety-route-button" type="button" data-issue="Небезопасная ситуация дома">
+      <span>Алгоритм безопасности</span>
+      <span class="i tiny">arrow_forward</span>
+    </button>
   </section>
 </section>
 
 <section class="help-detail" id="help-detail" hidden>
-  <div class="help-detail-top-bar">
-    <button class="back-link" type="button" id="help-back">← Все ситуации</button>
-    <button class="quick-exit-btn quick-exit-compact" type="button" id="help-detail-quick-exit" data-quick-exit hidden>Быстрый выход</button>
-  </div>
+  <button class="back-link" type="button" id="help-back">← Все ситуации</button>
   <div class="help-route-heading">
     <span class="route-badge" id="help-route-category">ОПИСАНИЕ СИТУАЦИИ</span>
     <h2 id="help-issue-title"></h2>

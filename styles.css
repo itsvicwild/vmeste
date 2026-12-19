@@ -2094,3 +2094,22 @@ body{
 @media(max-width:390px){
   .safety-actions-row{grid-template-columns:1fr}
 }
+
+
+/* ===== v3 styles: individual habit cards ===== */
+.visual-habit-walk{background:linear-gradient(145deg,#FFE6B8,#F5C48E)}
+.visual-habit-talk{background:linear-gradient(145deg,#DCE4FA,#B2C2F0)}
+.visual-habit-weekend{background:linear-gradient(145deg,#F7E9C8,#E5CE95)}
+.content-card p.habit-card-note{
+  min-height:0;
+  margin:0 0 10px;
+  font-size:11px;
+  line-height:1.35;
+  color:#5A4D69;
+}
+.habit-card-toggle.is-done{
+  color:#1D6344;
+}
+.safety-block .safety-route-button{
+  width:100%;
+}

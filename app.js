@@ -72,6 +72,10 @@
   const practiceCatalog={
     "program-21":{title:"21 день вместе",type:"Программа",dialog:"program-dialog"},
     "habit-rituals":{title:"Маленькие ритуалы",type:"Привычки",dialog:"habits-dialog"},
+    "habit-tea":{title:"Чай или завтрак вместе",type:"Привычки",dialog:"habits-dialog"},
+    "habit-walk":{title:"Короткая прогулка вдвоём",type:"Привычки",dialog:"habits-dialog"},
+    "habit-talk":{title:"Разговор о хорошем",type:"Привычки",dialog:"habits-dialog"},
+    "habit-weekend":{title:"Общий план на выходные",type:"Привычки",dialog:"habits-dialog"},
     "exercise-listening":{title:"Услышать и понять",type:"Упражнение",dialog:"exercise-dialog"},
     "quiz-communication":{title:"Как нам удобнее договариваться?",type:"Мини-тест",dialog:"quiz-dialog",quiz:"communication"},
     "quiz-support":{title:"Что для нас значит поддержка?",type:"Мини-тест",dialog:"quiz-dialog",quiz:"support"},
@@ -253,7 +257,7 @@
     {
       kicker:"РАЗДЕЛ 3 ИЗ 3",
       title:"Помощь",
-      description:"Пошаговые разборы сложных ситуаций, материалы и отдельный блок «Дом небезопасен».",
+      description:"Пошаговые разборы сложных ситуаций, материалы и отдельный блок экстренной поддержки.",
       ico:"#ico-shield",
       theme:"onboarding-theme-help",
       exampleLabel:"МАРШРУТ",
@@ -538,10 +542,31 @@
   const habitChecks=$$(".habit-check");
   let savedHabits=readJSON("vmeste:habits",{});
   if(!savedHabits || typeof savedHabits!=="object") savedHabits={};
+  function syncHabitCardButtons(){
+    $$("[data-habit-toggle]").forEach(btn=>{
+      const id=btn.dataset.habitToggle;
+      const done=Boolean(savedHabits[id]);
+      btn.setAttribute("aria-pressed",done?"true":"false");
+      btn.classList.toggle("is-done",done);
+      const label=btn.querySelector("span:last-child");
+      if(label) label.textContent=done?"Выполнено ✓":"Отметить";
+    });
+  }
   function updateHabitsLabel(){
     const done=habitChecks.filter(i=>i.checked).length;
     $("#habits-progress-label").textContent="Отмечено "+done+" из "+habitChecks.length+" на этой неделе";
+    syncHabitCardButtons();
   }
+  $$("[data-habit-toggle]").forEach(btn=>btn.addEventListener("click",()=>{
+    const id=btn.dataset.habitToggle;
+    const next=!savedHabits[id];
+    savedHabits[id]=next;
+    writeJSON("vmeste:habits",savedHabits);
+    const matchingCheck=habitChecks.find(i=>i.dataset.habitId===id);
+    if(matchingCheck) matchingCheck.checked=next;
+    updateHabitsLabel();
+    toast(next?"Привычка отмечена ♥":"Отметка снята");
+  }));
   habitChecks.forEach(input=>{
     if(savedHabits[input.dataset.habitId]) input.checked=true;
     input.addEventListener("change",()=>{
@@ -948,11 +973,10 @@
       specialistDescription:"Помогает сориентироваться в безопасных вариантах помощи и дальнейших шагах. Маршрут предназначен для личного обращения.",
       solutions:[
         {title:"Оценить ближайшую безопасность",text:"При прямой опасности уйдите в безопасное место и наберите 112."},
-        {title:"Использовать безопасный канал связи",text:"Если нужно, очистите историю браузера или звоните с безопасного устройства."}
+        {title:"Обратиться за поддержкой",text:"Позвоните на круглосуточную линию 8 800 7000 600."}
       ],
       articles:[
-        {title:"Круглосуточные и кризисные контакты",text:"Экстренные службы: 112. Всероссийская линия помощи при домашнем насилии: 8 800 7000 600. СПб ГБУ «Кризисный центр помощи женщинам»: +7 (812) 713-13-19. Кризисный центр «ИНГО / ПОЛИНА»: +7 (812) 327-30-00."},
-        {title:"Цифровая безопасность",text:"Используйте режим «Инкогнито», регулярно очищайте историю и кэш браузера, не сохраняйте пароли на общих устройствах и держите рядом контакт доверенного человека."}
+        {title:"Круглосуточные контакты",text:"Экстренные службы: 112. Всероссийская линия помощи при домашнем насилии: 8 800 7000 600 (бесплатно и круглосуточно)."}
       ],
       safety:true
     }
@@ -1051,8 +1075,6 @@
       ?"Приоритет — безопасность. Совместные практики для этой ситуации не предлагаются."
       :"Организация-партнёр в Санкт-Петербурге уточняется для пилота.";
     $("#help-detail").classList.toggle("is-safety",Boolean(route.safety));
-    const qExit=$("#help-detail-quick-exit");
-    if(qExit) qExit.hidden=!route.safety;
     $("#help-start").hidden=true;
     $("#help-detail").hidden=false;
     $("#help-detail").scrollIntoView({behavior:"smooth",block:"start"});
@@ -1093,7 +1115,7 @@
     {title:"Личные границы (помощь)",type:"Помощь",description:"Шаги и поддержка психолога.",keywords:"границы давление родственники",icon:"family_restroom",action:{view:"help",issue:"Отношения с родственниками и личные границы"}},
     {title:"Поддержка семьи",type:"Помощь",description:"Соцподдержка семей с детьми.",keywords:"ребенок малыш декрет родительство семья",icon:"child_care",action:{view:"help",issue:"Семье нужна социальная поддержка"}},
     {title:"Эмоционально тяжело",type:"Помощь",description:"Тревога, усталость, выгорание.",keywords:"тревога стресс усталость одиночество тяжело психолог",icon:"psychology",action:{view:"help",issue:"Тревога и эмоционально тяжело"}},
-    {title:"Дом небезопасен",type:"Экстренная поддержка",description:"112, линия помощи и кризисный маршрут.",keywords:"опасность насилие угрозы бьют страшно боюсь кризис 112",icon:"shield",action:{view:"help",issue:"Небезопасная ситуация дома"}}
+    {title:"Экстренная поддержка",type:"Экстренная поддержка",description:"112, 8 800 7000 600 и алгоритм безопасности.",keywords:"опасность насилие угрозы бьют страшно боюсь кризис 112",icon:"shield",action:{view:"help",issue:"Небезопасная ситуация дома"}}
   ];
   const searchSynonymGroups=[
     ["деньги","финансы","бюджет","расходы","траты","долги","выплаты"],
@@ -1163,11 +1185,6 @@
   });
   searchDialog?.addEventListener("close",()=>{searchInput.value="";lastSearchResults=[];renderSearchEmpty("Опишите ситуацию своими словами.","Например: «не можем договориться о деньгах»");searchFab.focus();});
 
-
-  // Quick exit for safety situations
-  $$("[data-quick-exit]").forEach(btn=>btn.addEventListener("click",()=>{
-    window.location.replace("https://ya.ru");
-  }));
 
   // Init
   showView("home");
