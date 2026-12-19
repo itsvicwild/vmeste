@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
-<link rel="stylesheet" href="styles.css?v=polished-v3-20261219">
-<script src="app.js?v=polished-v3-20261219" defer></script>
+<link rel="stylesheet" href="styles.css?v=final-20261219">
+<script src="app.js?v=final-20261219" defer></script>
 </head>
 <body>
 
@@ -209,7 +209,7 @@
 <section class="view active" id="view-home" aria-labelledby="home-title">
 <div class="greeting-row">
   <div>
-    <h1 id="home-title">Добрый день, Марина!</h1>
+    <h1 id="home-title">Добрый день,<br>Марина!</h1>
   </div>
   <div class="together-mark"><span class="together-heart">♥</span><span class="together-number">40</span><span class="together-label">дней вместе</span></div>
 </div>
@@ -264,7 +264,7 @@
       <span class="task-copy">
         <span class="item-type-badge badge-task">Задание</span>
         <b>Немного прогуляться</b>
-        <small>30 минут на свежем воздухе</small>
+        <small>15–30 минут на свежем воздухе</small>
       </span>
       <span class="task-check"><span class="i">check</span></span>
     </label>
@@ -274,7 +274,7 @@
       <span class="task-copy">
         <span class="item-type-badge badge-task">Задание</span>
         <b>Обсудить планы на неделю</b>
-        <small>Найти время для общего</small>
+        <small>Планируйте не только бытовые и организационные задачи, но и время для отдыха и поддержки.</small>
       </span>
       <span class="task-check"><span class="i">check</span></span>
     </label>
@@ -284,7 +284,7 @@
       <span class="task-copy">
         <span class="item-type-badge badge-task">Задание</span>
         <b>Побыть без телефонов</b>
-        <small>Хотя бы 15 минут друг для друга</small>
+        <small>Уберите телефоны в другую комнату или включите «Не беспокоить» на 15 минут.</small>
       </span>
       <span class="task-check"><span class="i">check</span></span>
     </label>
@@ -515,13 +515,9 @@
 </section>
 
 <section class="view" id="view-help" aria-labelledby="help-title" hidden>
-<div class="page-intro">
-  <h1 id="help-title">Помощь</h1>
-</div>
 <section id="help-start">
-  <div class="help-welcome-card">
-    <span class="help-pilot-tag">ПИЛОТ · САНКТ-ПЕТЕРБУРГ</span>
-    <h2>С чем вам нужна помощь?</h2>
+  <div class="page-intro help-clean-heading">
+    <h1 id="help-title">С чем вам нужна помощь?</h1>
   </div>
 
   <div class="help-category-label">Отношения</div>
@@ -580,16 +576,31 @@
         <span class="emergency-number">8 800 7000 600</span>
         <span class="emergency-label">Линия помощи при насилии · бесплатно</span>
       </a>
+      <a class="emergency-contact emergency-center" href="tel:+78127131319">
+        <span class="emergency-number">+7 (812) 713-13-19</span>
+        <span class="emergency-label">СПб ГБУ «Кризисный центр помощи женщинам»</span>
+      </a>
+      <a class="emergency-contact emergency-center" href="tel:+78123273000">
+        <span class="emergency-number">+7 (812) 327-30-00</span>
+        <span class="emergency-label">Кризисный центр «ИНГО / ПОЛИНА»</span>
+      </a>
     </div>
-    <button class="safety-route-button" type="button" data-issue="Небезопасная ситуация дома">
-      <span>Что делать дальше и кризисные службы</span>
-      <span class="i tiny">arrow_forward</span>
-    </button>
+    <p class="safety-digital-note">Цифровая безопасность: используйте режим «Инкогнито» и очищайте историю и кэш браузера.</p>
+    <div class="safety-actions-row">
+      <button class="safety-route-button" type="button" data-issue="Небезопасная ситуация дома">
+        <span>Алгоритм безопасности</span>
+        <span class="i tiny">arrow_forward</span>
+      </button>
+      <button class="quick-exit-btn" type="button" data-quick-exit title="Мгновенно закрыть страницу">Быстрый выход</button>
+    </div>
   </section>
 </section>
 
 <section class="help-detail" id="help-detail" hidden>
-  <button class="back-link" type="button" id="help-back">← Все ситуации</button>
+  <div class="help-detail-top-bar">
+    <button class="back-link" type="button" id="help-back">← Все ситуации</button>
+    <button class="quick-exit-btn quick-exit-compact" type="button" id="help-detail-quick-exit" data-quick-exit hidden>Быстрый выход</button>
+  </div>
   <div class="help-route-heading">
     <span class="route-badge" id="help-route-category">ОПИСАНИЕ СИТУАЦИИ</span>
     <h2 id="help-issue-title"></h2>
@@ -738,8 +749,9 @@
     <div class="program-progress-panel">
       <div class="program-progress-top"><b id="program-progress-label">Пройдено 0 из 21</b><span id="program-progress-percent">0%</span></div>
       <div class="program-progress-track"><span id="program-progress-bar"></span></div>
-      <p id="program-next-step-label">Двигайтесь в удобном темпе.</p>
+      <p id="program-next-step-label">21-дневный вводный курс для закладывания фундамента ритуалов.</p>
     </div>
+    <p class="program-gentle-note">Пропуск 1–2 дней не разрушает привычку — просто продолжайте с любого дня.</p>
     <div class="program-day-grid" id="program-day-grid" aria-label="Дни программы"></div>
     <div class="program-step-card" id="program-step-card">
       <small id="program-step-kicker">ДЕНЬ 1</small>
@@ -760,7 +772,7 @@
     <h2>Маленькие ритуалы</h2>
     <p class="modal-lead" id="habits-progress-label">Отмечено 0 из 4 на этой неделе</p>
     <div class="habit-list">
-      <label><input type="checkbox" class="habit-check" data-habit-id="tea"><span>Завтрак или чай вместе без спешки</span></label>
+      <label><input type="checkbox" class="habit-check" data-habit-id="tea"><span>Завтрак или чай вместе без спешки<small class="habit-sub">Даже 5–10 минут чая вместе без экранов и дел уже считаются ритуалом.</small></span></label>
       <label><input type="checkbox" class="habit-check" data-habit-id="walk"><span>Короткая прогулка вдвоём</span></label>
       <label><input type="checkbox" class="habit-check" data-habit-id="talk"><span>15 минут разговора о хорошем</span></label>
       <label><input type="checkbox" class="habit-check" data-habit-id="weekend"><span>Общий план на выходные</span></label>
@@ -775,9 +787,9 @@
     <div class="modal-top"><span class="modal-kicker">УПРАЖНЕНИЕ · 4 МИНУТЫ</span><button class="modal-close" type="button" data-close="exercise-dialog" aria-label="Закрыть"><span class="i">close</span></button></div>
     <h2>Услышать и понять</h2>
     <ol class="exercise-steps">
-      <li><b>Один говорит (2 мин)</b><span>Расскажите, что сейчас важно, без перебивания.</span></li>
-      <li><b>Второй повторяет суть</b><span>Коротко перескажите услышанное своими словами.</span></li>
-      <li><b>Поменяйтесь ролями</b><span>Теперь говорит второй, первый внимательно слушает.</span></li>
+      <li><b>Один говорит (2 мин)</b><span>Говорите через «Я-высказывания», без оценки личности.</span></li>
+      <li><b>Второй слушает и отражает</b><span>Не спорьте, не давайте советы, не оправдывайтесь и не иронизируйте. Коротко перескажите услышанную суть.</span></li>
+      <li><b>Поменяйтесь ролями</b><span>Теперь говорит второй, а первый внимательно слушает по тем же правилам.</span></li>
     </ol>
     <div class="timer-widget">
       <span class="timer-display" id="exercise-timer-display">02:00</span>
@@ -807,6 +819,7 @@
       <div class="quiz-result-icon">♥</div>
       <h2 id="quiz-result-title">Ваш ориентир</h2>
       <p id="quiz-result-lead"></p>
+      <p class="quiz-disclaimer" id="quiz-disclaimer">Недиагностический инструмент для саморефлексии: между вариантами нет «правильных» или «лучших».</p>
       <div class="result-prompt" id="quiz-summary"></div>
       <div class="modal-actions answer-actions-stack">
         <button class="button button-tonal" type="button" id="quiz-retry">Пройти ещё раз</button>
@@ -844,6 +857,7 @@
       <button class="topic-tool-btn" type="button" id="topic-random"><span class="i tiny">shuffle</span><span>Случайный</span></button>
       <button class="topic-tool-btn" type="button" id="topic-copy"><span class="i tiny">content_copy</span><span>Копировать</span></button>
     </div>
+    <p class="dialog-soft-note">Это повод спокойно исследовать взгляды друг друга, а не тест на совместимость.</p>
   </div>
 </dialog>
 
@@ -862,7 +876,7 @@
       <button class="button button-primary" type="button" id="deck-next">Следующая</button>
     </div>
     <div class="topic-tool-row two-col">
-      <button class="topic-tool-btn" type="button" id="deck-random"><span class="i tiny">shuffle</span><span>Случайная</span></button>
+      <button class="topic-tool-btn" type="button" id="deck-random"><span class="i tiny">shuffle</span><span>Другая карточка</span></button>
       <button class="topic-tool-btn" type="button" id="deck-copy"><span class="i tiny">content_copy</span><span>Копировать</span></button>
     </div>
     <button class="deck-save-button" type="button" id="deck-save-card" aria-pressed="false"><span class="i">bookmark_add</span><span>Сохранить в «Мою подборку»</span></button>
@@ -895,7 +909,7 @@
       </details>
       <details class="help-article">
         <summary>Зачем паре нужна пауза во время спора</summary>
-        <p>Если пульс зашкаливает, слушать друг друга почти невозможно. Договоритесь о кодовой фразе и возвращайтесь к теме через 20–30 минут.</p>
+        <p>Если пульс зашкаливает, слушать друг друга почти невозможно. Возьмите паузу не менее 20 минут и заранее договоритесь о точном времени возврата к разговору — не как о наказании или молчаливом уходе.</p>
       </details>
       <details class="help-article">
         <summary>Маленькие ритуалы, которые держат тепло</summary>

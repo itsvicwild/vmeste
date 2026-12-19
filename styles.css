@@ -1987,3 +1987,110 @@ body{
 .help-solution-check.is-checked .task-check{background:var(--primary);border-color:var(--primary)}
 .help-solution-check.is-checked .task-check .i{opacity:1}
 .help-solution-check .task-check .i{opacity:0;font-size:16px}
+
+
+/* ===== Polished v2 fixes: strict [hidden], greeting line break, clean Help heading ===== */
+[hidden]{display:none!important}
+.today-celebration[hidden]{display:none!important}
+.story-cta[hidden]{display:none!important}
+.topic-discussed-pill[hidden]{display:none!important}
+
+.greeting-row h1{
+  line-height:1.1;
+}
+.help-clean-heading{
+  margin:0 0 18px;
+}
+.help-clean-heading h1{
+  margin:0;
+  font-size:clamp(28px,7.2vw,36px);
+  line-height:1.08;
+  letter-spacing:-1.2px;
+  color:var(--ink);
+}
+#help-start .help-category-label:first-of-type{
+  margin-top:6px;
+}
+
+
+/* ===== Final methodological polish styles ===== */
+.program-gentle-note{
+  margin:0 0 8px;
+  padding:8px 11px;
+  border-radius:12px;
+  background:#F6F0FC;
+  border:1px solid #E2D5F0;
+  font-size:12px;
+  line-height:1.38;
+  color:#4F3B68;
+}
+.habit-sub{
+  display:block;
+  margin-top:3px;
+  font-size:11px;
+  line-height:1.32;
+  color:var(--muted);
+  font-weight:400;
+}
+.quiz-disclaimer{
+  margin:-4px 0 12px!important;
+  font-size:12px!important;
+  line-height:1.38!important;
+  color:#5E506E!important;
+}
+.dialog-soft-note{
+  margin:10px 0 0;
+  text-align:center;
+  font-size:11px;
+  line-height:1.35;
+  color:#6A5B7A;
+}
+.emergency-center{
+  background:#FFFFFF;
+  color:#4A1525;
+  border:1.5px solid #E2B4BD;
+}
+.safety-digital-note{
+  margin:0 0 12px;
+  font-size:12px;
+  line-height:1.38;
+  color:#6A2E39;
+}
+.safety-actions-row{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  align-items:stretch;
+}
+.quick-exit-btn{
+  min-height:42px;
+  padding:0 14px;
+  border:1.5px solid #8F1E30;
+  border-radius:14px;
+  background:#8F1E30;
+  color:#FFFFFF;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .15s ease,transform .15s ease;
+}
+.quick-exit-btn:hover{background:#731524}
+.quick-exit-btn:active{transform:scale(.97)}
+.quick-exit-compact{
+  min-height:34px;
+  padding:0 11px;
+  font-size:11px;
+  border-radius:10px;
+}
+.help-detail-top-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:6px;
+}
+.help-detail-top-bar .back-link{padding:4px 0}
+@media(max-width:390px){
+  .safety-actions-row{grid-template-columns:1fr}
+}
