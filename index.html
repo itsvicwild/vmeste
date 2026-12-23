@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
-<link rel="stylesheet" href="styles.css?v=v6-20261223">
-<script src="app.js?v=v6-20261223" defer></script>
+<link rel="stylesheet" href="styles.css?v=v7-20261223">
+<script src="app.js?v=v7-20261223" defer></script>
 </head>
 <body>
 
@@ -197,6 +197,7 @@
 </svg>
 
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<div class="app-frame">
 <main class="app-shell">
 <header class="topbar">
 <a class="brand" href="#" data-go="home" aria-label="Вместе — на главную"><span class="brand-mark"><img class="brand-logo" src="assets/brand.svg" alt="" aria-hidden="true"></span><span class="brand-word">вместе<span>.</span></span><span class="beta-chip">Прототип</span></a>
@@ -663,15 +664,16 @@
 </section>
 </section>
 
-<button class="search-fab" type="button" id="search-fab" aria-label="Открыть поиск" aria-haspopup="dialog" aria-controls="search-dialog" title="Поиск"><span class="i">search</span></button>
-
 </main>
+
+<button class="search-fab" type="button" id="search-fab" aria-label="Открыть поиск" aria-haspopup="dialog" aria-controls="search-dialog" title="Поиск"><span class="i">search</span></button>
 
 <nav class="bottom-nav" aria-label="Основная навигация">
 <button class="nav-item active" type="button" data-nav="home" aria-current="page"><span class="i">home</span><span>Главная</span></button>
 <button class="nav-item" type="button" data-nav="practices"><span class="i">auto_awesome</span><span>Практики</span></button>
 <button class="nav-item" type="button" data-nav="help"><span class="i">favorite</span><span>Помощь</span></button>
 </nav>
+</div>
 
 <!-- Onboarding -->
 <dialog class="modal onboarding-dialog" id="onboarding-dialog" aria-labelledby="onboarding-title">
