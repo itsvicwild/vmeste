@@ -226,6 +226,7 @@
 
   // ===== Onboarding =====
   const ONBOARDING_KEY = "vmeste:onboarding-done";
+  const PAIR_DURATION_KEY = "vmeste:pair-duration";
   const onboardingSteps = [
     {
       kicker:"ЗНАКОМСТВО",
@@ -293,6 +294,11 @@
         noteEl.hidden=true;
       }
     }
+    const setupEl=$("#onboarding-setup");
+    if(setupEl){
+      setupEl.hidden=onboardingIndex!==0;
+      if(onboardingIndex===0) syncPairDurationUI();
+    }
     const example=$("#onboarding-example");
     example.replaceChildren();
     const exLabel=document.createElement("small");
@@ -318,6 +324,32 @@
   $("#onboarding-prev")?.addEventListener("click",()=>{if(onboardingIndex>0){onboardingIndex--;renderOnboarding();}});
   $("#onboarding-next")?.addEventListener("click",()=>{if(onboardingIndex<onboardingSteps.length-1){onboardingIndex++;renderOnboarding();}else completeOnboarding();});
   $("#onboarding-skip")?.addEventListener("click",completeOnboarding);
+  function getSavedPairDuration(){
+    try{return localStorage.getItem(PAIR_DURATION_KEY)||"";}catch(error){return "";}
+  }
+  function syncPairDurationUI(){
+    const saved=getSavedPairDuration();
+    document.querySelectorAll(".onboarding-duration-pill").forEach((pill)=>{
+      const active=pill.dataset.duration===saved;
+      pill.classList.toggle("active",active);
+      pill.setAttribute("aria-pressed",active?"true":"false");
+    });
+  }
+  $("#onboarding-duration-group")?.addEventListener("click",(event)=>{
+    const pill=event.target.closest(".onboarding-duration-pill");
+    if(!pill) return;
+    const value=pill.dataset.duration||"";
+    try{localStorage.setItem(PAIR_DURATION_KEY,value);}catch(error){}
+    syncPairDurationUI();
+  });
+  $("#onboarding-has-child")?.addEventListener("click",()=>{
+    const note=$("#onboarding-child-note");
+    if(!note) return;
+    note.classList.remove("pulse");
+    void note.offsetWidth;
+    note.classList.add("pulse");
+  });
+  syncPairDurationUI();
   $("#onboarding-replay")?.addEventListener("click",()=>openOnboarding(0));
   onboardingDialog?.addEventListener("cancel",()=>{try{localStorage.setItem(ONBOARDING_KEY,"1");}catch(error){}});
 
